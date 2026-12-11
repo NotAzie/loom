@@ -1,4 +1,4 @@
-s1_map_def	0		open	Define the Collatz map T on Nat (T n = n/2 if Even n else 3*n+1) and prove T is total, together with the parity case split covering all n
+s1_map_def	0		promoted	Define the Collatz map T on Nat (T n = n/2 if Even n else 3*n+1) and prove T is total, together with the parity case split covering all n
 s2_odd_step_even	0		open	Prove that for every odd n, 3*n+1 is even, so the step after an odd n is forced to be a halving
 s3_even_descends	0		open	Prove that for every even n with n > 0, T n < n
 s4_accelerated_mod4	0		open	Prove that for every k, applying T twice to 4*k+3 gives 6*k+5, i.e. the map has a closed form after two steps on the n ≡ 3 (mod 4) class
