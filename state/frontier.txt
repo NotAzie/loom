@@ -4,7 +4,7 @@ s3_even_descends	0		promoted	Prove that for every even n with n > 0, T n < n
 s4_accelerated_mod4	0		promoted	Prove that for every k, applying T twice to 4*k+3 gives 6*k+5, i.e. the map has a closed form after two steps on the n ≡ 3 (mod 4) class
 s5_small_cycles	0		failed	Verify computationally that the only cycle in the Collatz graph with all entries <= 1000 is 1 -> 4 -> 2 -> 1
 t1	1	s1_map_def	promoted	Prove T n > 0 for every positive natural number n
-t2	1	s1_map_def,s2_odd_step_even	open	Rewrite T (2*k + 1) as 6*k + 4 and prove it is even
+t2	1	s1_map_def,s2_odd_step_even	promoted	Rewrite T (2*k + 1) as 6*k + 4 and prove it is even
 t3	1	s1_map_def,s3_even_descends	open	Prove k < 2*k for all k > 0 to establish halving descent
 t4	1	s1_map_def,s2_odd_step_even,s4_accelerated_mod4	open	Evaluate T (T (4*k + 3)) as 6*k + 5
 t5	1	s1_map_def,s5_small_cycles	open	Prove T 1 = 4, T 4 = 2, and T 2 = 1 by direct evaluation
