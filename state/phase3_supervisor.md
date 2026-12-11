@@ -107,3 +107,28 @@ own Lean toolchain, duplicating ~10 GB the project already has.
   populated frontier; it has not been executed.
 - **The cached Mathlib makes builds fast but network-dependent on a fresh clone**
   (`lake exe cache get` needs access to cache.mathlib.org once, outside the sandbox).
+
+## Seeded frontier (real Collatz subgoals)
+
+`state/collatz_seed.json` holds 5 hand-written top-level subgoals, every one a true,
+Lean-formalizable statement rather than a restatement of the conjecture:
+
+| id | subgoal |
+|---|---|
+| `s1_map_def` | define T on Nat and prove totality + parity case split |
+| `s2_odd_step_even` | odd n ⇒ 3n+1 even, so the next step must halve |
+| `s3_even_descends` | even n > 0 ⇒ T n < n |
+| `s4_accelerated_mod4` | T(T(4k+3)) = 6k+5 |
+| `s5_small_cycles` | computationally, the only cycle with all entries ≤ 1000 is 1→4→2→1 |
+
+`seed_frontier.py` loads the seeds at depth 0 and makes **one real instructor call** to
+decompose them. Result: 5 accepted children at depth 1, no rejections, no dangling
+dependencies (`state/frontier.txt`).
+
+**A correction worth recording.** The first version of `s4` claimed
+T²(n) = (3n+1)/4 for n ≡ 3 (mod 4). That is false — n=3 gives T²(3)=5, not 2.5. The
+instructor's own child `t4` (T(T(4k+3)) = 6k+5) exposed it. The seed was corrected and
+the correction logged on the blackboard rather than quietly overwritten.
+
+`t5` was then formalized and built under the sandbox to prove the seeded work is real:
+`t5 build: pass exit 0 | sandbox bwrap`.

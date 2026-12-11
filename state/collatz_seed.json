@@ -19,8 +19,8 @@
     },
     {
       "id": "s4_accelerated_mod4",
-      "title": "Prove that for n ≡ 3 (mod 4), applying T twice gives (3*n+1)/4, i.e. the accelerated map has a closed form on that residue class",
-      "why": "Accelerated maps are how concrete descent bounds are stated."
+      "title": "Prove that for every k, applying T twice to 4*k+3 gives 6*k+5, i.e. the map has a closed form after two steps on the n ≡ 3 (mod 4) class",
+      "why": "Accelerated maps are how concrete descent bounds are stated. (Corrected: an earlier version of this seed claimed T^2(n) = (3n+1)/4, which is false — n=3 gives T^2(3)=5, not 2.5. The true value is (3n+1)/2 = 6k+5 for n = 4k+3.)"
     },
     {
       "id": "s5_small_cycles",
