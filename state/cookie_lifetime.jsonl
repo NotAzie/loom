@@ -1,3 +1,4 @@
 {"ts": "2026-12-11T23:07:25+0530", "elapsed_s": 12.9, "event": "probe", "n": 1, "outcome": "auth_ok", "reply": "PING", "status": "AVAILABLE"}
 {"ts": "2026-12-12T00:21:34+0530", "elapsed_s": 35.2, "event": "probe", "n": 1, "outcome": "auth_ok", "reply": "PING", "status": "AVAILABLE"}
 {"ts": "2026-12-12T00:51:41+0530", "elapsed_s": 1842.4, "event": "probe", "n": 2, "outcome": "auth_ok", "reply": "PING", "status": "AVAILABLE"}
+{"ts": "2026-12-12T01:21:47+0530", "elapsed_s": 3648.0, "event": "probe", "n": 3, "outcome": "auth_ok", "reply": "PING", "status": "AVAILABLE"}
