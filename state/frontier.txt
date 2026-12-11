@@ -20,7 +20,7 @@ t14	6	t13	open	Prove ReachesOne n for 3 ≤ n ≤ 8 using imported T and Reaches
 t15	6	t13	open	Prove ReachesOne n for 9 ≤ n ≤ 16 using imported T and ReachesOne
 t16	7	t13,t14,t15	open	Combine t13–t15 into reaches_one_le_16 for all 1 ≤ n ≤ 16
 t17	5	t8,t9	promoted	Prove strict descent after 3 steps for n ≡ 1 (mod 4) with n > 1
-t18	5	t9	open	Define self-contained T and ReachesOne and prove base cases 1 and 2
+t18	5	t9	failed	Define self-contained T and ReachesOne and prove base cases 1 and 2
 t19	6	t18	open	Prove ReachesOne for n = 3 and n = 4 using self-contained definitions
 t20	6	t18,t19	open	Prove ReachesOne for all 1 <= n <= 16 via explicit step unfolding
 t21	5	t8	open	Prove strict descent after 1 step for even n > 0 using local T
