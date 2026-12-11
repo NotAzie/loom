@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "saved_at": "2026-12-12T00:50:31+0530",
-  "cycle": 18,
+  "saved_at": "2026-12-12T00:50:54+0530",
+  "cycle": 19,
   "frontier": [
     {
       "id": "s1_map_def",
@@ -95,7 +95,7 @@
       "depends_on": [
         "t1"
       ],
-      "status": "open"
+      "status": "promoted"
     }
   ],
   "budget": {
@@ -106,8 +106,8 @@
     "max_total_stalls": 12,
     "stall_backoff": 120.0,
     "wall_deadline": 0.0,
-    "credits_spent": 228,
-    "calls": 38,
+    "credits_spent": 240,
+    "calls": 40,
     "stalls": 0,
     "consecutive_stalls": 0,
     "stall_wall_s": 0.0,
@@ -124,5 +124,5 @@
       "t3": 2
     }
   },
-  "digest": "edffc8508eac3616"
+  "digest": "06e33ddd750f27e1"
 }
