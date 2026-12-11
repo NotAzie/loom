@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "saved_at": "2026-12-12T00:56:15+0530",
-  "cycle": 33,
+  "saved_at": "2026-12-12T00:56:37+0530",
+  "cycle": 34,
   "frontier": [
     {
       "id": "s1_map_def",
@@ -199,6 +199,54 @@
         "t9"
       ],
       "status": "promoted"
+    },
+    {
+      "id": "t18",
+      "title": "Define self-contained T and ReachesOne and prove base cases 1 and 2",
+      "depth": 5,
+      "depends_on": [
+        "t9"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t19",
+      "title": "Prove ReachesOne for n = 3 and n = 4 using self-contained definitions",
+      "depth": 6,
+      "depends_on": [
+        "t18"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t20",
+      "title": "Prove ReachesOne for all 1 <= n <= 16 via explicit step unfolding",
+      "depth": 6,
+      "depends_on": [
+        "t18",
+        "t19"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t21",
+      "title": "Prove strict descent after 1 step for even n > 0 using local T",
+      "depth": 5,
+      "depends_on": [
+        "t8"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t22",
+      "title": "Prove strong-induction reduction from small base cases and descent lemmas to ReachesOne",
+      "depth": 6,
+      "depends_on": [
+        "t17",
+        "t20",
+        "t21"
+      ],
+      "status": "open"
     }
   ],
   "budget": {
@@ -209,8 +257,8 @@
     "max_total_stalls": 12,
     "stall_backoff": 120.0,
     "wall_deadline": 0.0,
-    "credits_spent": 444,
-    "calls": 74,
+    "credits_spent": 462,
+    "calls": 77,
     "stalls": 0,
     "consecutive_stalls": 0,
     "stall_wall_s": 0.0,
@@ -228,8 +276,9 @@
       "t9": 1,
       "t7": 1,
       "t12": 3,
-      "t13": 3
+      "t13": 3,
+      "t18": 1
     }
   },
-  "digest": "1d04c93e2d436cd6"
+  "digest": "23a28d9b231fbc34"
 }
