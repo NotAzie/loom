@@ -19,4 +19,4 @@ t13	5	t9	failed	Import LoomLean modules defining T and ReachesOne and prove Reac
 t14	6	t13	open	Prove ReachesOne n for 3 ≤ n ≤ 8 using imported T and ReachesOne
 t15	6	t13	open	Prove ReachesOne n for 9 ≤ n ≤ 16 using imported T and ReachesOne
 t16	7	t13,t14,t15	open	Combine t13–t15 into reaches_one_le_16 for all 1 ≤ n ≤ 16
-t17	5	t8,t9	open	Prove strict descent after 3 steps for n ≡ 1 (mod 4) with n > 1
+t17	5	t8,t9	promoted	Prove strict descent after 3 steps for n ≡ 1 (mod 4) with n > 1
