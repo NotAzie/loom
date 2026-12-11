@@ -1,3 +1,0 @@
-sandbox probe: {'verified': True, 'kind': 'bwrap', 'reason': 'network unreachable'}
-GOOD: pass exit 0 | sandbox bwrap | network_blocked True
-BAD : fail exit 1 | sandbox bwrap
