@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "saved_at": "2026-12-11T23:54:16+0530",
+  "cycle": 0,
+  "frontier": [
+    {
+      "id": "s1_map_def",
+      "title": "Define the Collatz map T on Nat (T n = n/2 if Even n else 3*n+1) and prove T is total, together with the parity case split covering all n",
+      "depth": 0,
+      "depends_on": [],
+      "status": "open"
+    },
+    {
+      "id": "s2_odd_step_even",
+      "title": "Prove that for every odd n, 3*n+1 is even, so the step after an odd n is forced to be a halving",
+      "depth": 0,
+      "depends_on": [],
+      "status": "open"
+    },
+    {
+      "id": "s3_even_descends",
+      "title": "Prove that for every even n with n > 0, T n < n",
+      "depth": 0,
+      "depends_on": [],
+      "status": "open"
+    },
+    {
+      "id": "s4_accelerated_mod4",
+      "title": "Prove that for n \u2261 3 (mod 4), applying T twice gives (3*n+1)/4, i.e. the accelerated map has a closed form on that residue class",
+      "depth": 0,
+      "depends_on": [],
+      "status": "open"
+    },
+    {
+      "id": "s5_small_cycles",
+      "title": "Verify computationally that the only cycle in the Collatz graph with all entries <= 1000 is 1 -> 4 -> 2 -> 1",
+      "depth": 0,
+      "depends_on": [],
+      "status": "open"
+    },
+    {
+      "id": "t1",
+      "title": "Prove T n > 0 for every positive natural number n",
+      "depth": 1,
+      "depends_on": [
+        "s1_map_def"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t2",
+      "title": "Rewrite T (2*k + 1) as 6*k + 4 and prove it is even",
+      "depth": 1,
+      "depends_on": [
+        "s1_map_def",
+        "s2_odd_step_even"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t3",
+      "title": "Prove k < 2*k for all k > 0 to establish halving descent",
+      "depth": 1,
+      "depends_on": [
+        "s1_map_def",
+        "s3_even_descends"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t4",
+      "title": "Evaluate T (T (4*k + 3)) as 6*k + 5",
+      "depth": 1,
+      "depends_on": [
+        "s1_map_def",
+        "s2_odd_step_even",
+        "s4_accelerated_mod4"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t5",
+      "title": "Prove T 1 = 4, T 4 = 2, and T 2 = 1 by direct evaluation",
+      "depth": 1,
+      "depends_on": [
+        "s1_map_def",
+        "s5_small_cycles"
+      ],
+      "status": "open"
+    }
+  ],
+  "budget": {
+    "credit_cap": 2040,
+    "cost_per_call": 6,
+    "call_timeout": 900.0,
+    "max_consecutive_stalls": 3,
+    "max_total_stalls": 12,
+    "stall_backoff": 120.0,
+    "wall_deadline": 0.0,
+    "credits_spent": 6,
+    "calls": 1,
+    "stalls": 0,
+    "consecutive_stalls": 0,
+    "stall_wall_s": 0.0,
+    "window_id": "48384@1797028775",
+    "halted": "",
+    "started_at": 1797013447.0451348
+  },
+  "extra": {
+    "seeded": true
+  },
+  "digest": "614a2265194f467e"
+}

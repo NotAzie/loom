@@ -1,0 +1,31 @@
+{
+  "problem": "Collatz conjecture: for every n : Nat with n > 0, the trajectory under T(n) = n/2 if even else 3n+1 eventually reaches 1.",
+  "note": "Hand-written seed subgoals. Every one is a TRUE, Lean-formalizable statement and is a genuine stepping stone toward the conjecture rather than a restatement of it. The instructor is asked to decompose these, not to invent new top-level goals.",
+  "seeds": [
+    {
+      "id": "s1_map_def",
+      "title": "Define the Collatz map T on Nat (T n = n/2 if Even n else 3*n+1) and prove T is total, together with the parity case split covering all n",
+      "why": "Nothing else typechecks without the definition and its case analysis."
+    },
+    {
+      "id": "s2_odd_step_even",
+      "title": "Prove that for every odd n, 3*n+1 is even, so the step after an odd n is forced to be a halving",
+      "why": "Gives the two-step structure every descent argument uses."
+    },
+    {
+      "id": "s3_even_descends",
+      "title": "Prove that for every even n with n > 0, T n < n",
+      "why": "The only unconditional descent that exists; the whole difficulty is controlling odd steps."
+    },
+    {
+      "id": "s4_accelerated_mod4",
+      "title": "Prove that for n ≡ 3 (mod 4), applying T twice gives (3*n+1)/4, i.e. the accelerated map has a closed form on that residue class",
+      "why": "Accelerated maps are how concrete descent bounds are stated."
+    },
+    {
+      "id": "s5_small_cycles",
+      "title": "Verify computationally that the only cycle in the Collatz graph with all entries <= 1000 is 1 -> 4 -> 2 -> 1",
+      "why": "A finite, decidable statement that is true and buildable, giving the loop a real lemma it can actually promote."
+    }
+  ]
+}
