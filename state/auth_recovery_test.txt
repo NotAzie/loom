@@ -1,0 +1,15 @@
+2026-12-12 00:34:18.636 | WARNING  | gemini_webapi.client:_fetch_user_status:571 - Account status: UNAUTHENTICATED - Session is not authenticated or cookies have expired. Please check your cookies.
+2026-12-12 00:34:18.989 | WARNING  | gemini_webapi.client:_parse_rpc_results:516 - RPC request GPRiHf failed: Permission denied or unauthenticated.
+== classification ==
+  AuthError        -> True OK
+  APIError 403     -> True OK
+  APIError 500     -> False OK
+  asyncio timeout  -> False OK
+  ValueError model -> False OK
+== ladder: jar refreshed by someone else while we wait ==
+  recovered=None waited=0.6s
+== ladder: permanent failure, short wait ==
+  AuthExpired after 1.0s: no usable cookie jar after 1s
+  AUTH_REQUIRED written: True
+== real library, real bad jar ==
+  UNEXPECTED: opened with garbage cookies

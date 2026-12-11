@@ -180,3 +180,61 @@ Verified closable before being accepted, by building it: `unfold T; split <;> om
 → `pass exit 0`. Two of three candidate proofs pass; `unfold T; omega` alone fails,
 so the task needs a case split — which is what makes it a real tactic-level task
 rather than a one-word `decide`.
+
+## Mid-run cookie-expiry recovery
+
+`auth_recovery.py` keeps a 50-cycle run alive when cookies die partway through.
+
+A critical finding first: `open_client` with a garbage jar **does not raise**. The
+library logs `Account status: UNAUTHENTICATED` and returns a working-looking client in
+guest mode, so the failure only surfaces much later as an error card. `loom_client.
+open_client` now checks `client.account_status` and raises `AuthError` on
+UNAUTHENTICATED (hard blocks raise a non-auth error instead, so recovery does not waste
+the wait budget on them).
+
+Recovery ladder:
+1. rebuild the client from `state/cookies.json` — someone may already have refreshed it;
+2. if the jar on disk is unchanged, poll it (cap `LOOM_AUTH_MAX_WAIT`, default 900 s) and
+   rebuild the moment it changes;
+3. otherwise write `state/AUTH_REQUIRED` and raise `AuthExpired`, so the supervisor saves
+   a checkpoint and exits with code 3 instead of crashing mid-cycle.
+
+Wired into both paths: `loom_client.ask` (CLI/`ask.sh`) and `Agent._real` (supervisor),
+which rebuilds the client and retries once before declaring the run over.
+
+Verified (`state/auth_recovery_test.txt` and the runs above):
+
+- classification: `AuthError`→auth, `APIError 403`→auth, `APIError 500`→not,
+  `asyncio.TimeoutError`→not, `ValueError: Unknown model name`→not;
+- jar refreshed externally mid-wait → recovered in 0.6 s;
+- permanent failure → `AuthExpired`, `AUTH_REQUIRED` written, wait capped at the budget
+  (2 s budget, 20 s poll → gave up at 2.0 s);
+- real garbage jar → `AuthError: session unauthenticated after init`; real jar →
+  `account_status: AVAILABLE` (regression check);
+- supervisor path: one expiry → recovery → `outcome=ok`; total failure → exit code 3,
+  checkpoint saved, `auth_halt` on the blackboard.
+
+## s5 cycle claim, machine-checked
+
+`state/collatz/s5_cycles.lean` proves the cycle statement in Lean instead of trusting
+the Python walk:
+
+```lean
+def leaves (B : Nat) : Nat → Nat → Bool
+  | 0, _ => false
+  | k + 1, n => if n = 1 then true else if T n > B then true else leaves B k (T n)
+
+theorem no_small_cycles :
+    (List.range 1000).all (fun i => leaves 1000 1000 (i + 1)) = true := by
+  native_decide
+
+theorem cycle_1_4_2 : T 1 = 4 ∧ T 4 = 2 ∧ T 2 = 1
+```
+
+A node on a cycle of length ≤ 1000 confined to [1,1000] can never reach 1 or leave the
+window, so `leaves` would return false for it; the theorem says it never does. Combined
+with `T 1 = 4 ∧ T 4 = 2 ∧ T 2 = 1`, the only such cycle is 1→4→2→1.
+
+Controls, all run: a doctored map with an extra 7↔9 cycle **fails** the same theorem;
+`fuel=5` and `fuel=20` **fail**; `fuel=100` passes because most orbits leave the window
+in a few steps. So the check is neither vacuous nor cycle-blind.

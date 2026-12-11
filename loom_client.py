@@ -10,6 +10,7 @@ import json
 import os
 
 from gemini_webapi import GeminiClient
+from gemini_webapi.constants import AccountStatus
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 COOKIE_PATH = os.path.join(ROOT, "state", "cookies.json")
@@ -45,6 +46,20 @@ async def open_client(auto_refresh=True, timeout=120.0, refresh_interval=600.0):
                     refresh_interval=refresh_interval),
         timeout,
     )
+    # init() succeeds even when the session is dead: it logs UNAUTHENTICATED and
+    # carries on in guest mode. Verified 2026-12-12 with a garbage jar. Without this
+    # check the failure only surfaces much later as an error card, so recovery would
+    # never trigger.
+    status = getattr(client, "account_status", None)
+    if status is not None and status != AccountStatus.AVAILABLE:
+        try:
+            await client.close()
+        except Exception:
+            pass
+        if status == AccountStatus.UNAUTHENTICATED:
+            from gemini_webapi.exceptions import AuthError
+            raise AuthError("session unauthenticated after init (cookies expired or revoked)")
+        raise RuntimeError(f"account status {status.name}: not a cookie problem")
     return client
 
 
@@ -86,6 +101,21 @@ async def ask(prompt, model="gemini-auto", retries=2, call_timeout=90.0):
                 text = out.text or ""
             except asyncio.TimeoutError:
                 attempts.append({"attempt": i + 1, "outcome": "timeout"})
+                continue
+            except Exception as e:
+                import auth_recovery as ar
+                if ar.is_auth_error(e):
+                    # cookies rotated or expired: recover, then retry this attempt slot
+                    attempts.append({"attempt": i + 1, "outcome": "auth",
+                                     "error": str(e)[:200]})
+                    try:
+                        await client.close()
+                    except Exception:
+                        pass
+                    client = await ar.recover()  # raises AuthExpired if hopeless
+                    continue
+                attempts.append({"attempt": i + 1, "outcome": "transport_error",
+                                 "error": str(e)[:200]})
                 continue
             attempts.append({"attempt": i + 1, "outcome": "error_card" if is_error_text(text) else "ok"})
             if not is_error_text(text):

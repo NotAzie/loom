@@ -1,0 +1,11 @@
+{"ts": "2026-12-12T00:33:33+0530", "event": "first_attempt_failed", "error": "expired", "is_auth": true}
+{"ts": "2026-12-12T00:33:39+0530", "event": "auth_expired", "reason": "no usable cookie jar after 6s"}
+{"ts": "2026-12-12T00:34:15+0530", "event": "first_attempt_failed", "error": "expired", "is_auth": true}
+{"ts": "2026-12-12T00:34:16+0530", "event": "jar_changed", "old": [1797015855.8260765, 129], "new": [1797015856.4279985, 130]}
+{"ts": "2026-12-12T00:34:16+0530", "event": "recovered", "after_jar_change": true, "secs": 0.6}
+{"ts": "2026-12-12T00:34:16+0530", "event": "first_attempt_failed", "error": "cookies dead", "is_auth": true}
+{"ts": "2026-12-12T00:34:17+0530", "event": "auth_expired", "reason": "no usable cookie jar after 1s"}
+{"ts": "2026-12-12T00:37:13+0530", "event": "first_attempt_failed", "error": "simulated expiry", "is_auth": true}
+{"ts": "2026-12-12T00:37:33+0530", "event": "auth_expired", "reason": "no usable cookie jar after 20s"}
+{"ts": "2026-12-12T00:38:34+0530", "event": "first_attempt_failed", "error": "dead", "is_auth": true}
+{"ts": "2026-12-12T00:38:36+0530", "event": "auth_expired", "reason": "no usable cookie jar after 2s"}

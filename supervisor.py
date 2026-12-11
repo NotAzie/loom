@@ -353,6 +353,7 @@ class Agent:
         self.fake = fake
         self.budget = budget
         self._client = None
+        self.auth_dead = False
 
     async def _ensure(self):
         if self._client is None:
@@ -368,12 +369,42 @@ class Agent:
         if q.get("total") and q.get("reset_time"):
             self.budget.note_window(f"{q['total']}@{q['reset_time']}")
 
+    async def _drop_client(self):
+        """Close and forget the client, persisting whatever cookies it still holds."""
+        if self._client is None:
+            return
+        import loom_client as lc
+        try:
+            lc.persist(self._client)
+        except Exception:
+            pass
+        try:
+            await self._client.close()
+        except Exception:
+            pass
+        self._client = None
+
     async def _real(self, prompt, timeout):
-        client = await self._ensure()
-        out = await asyncio.wait_for(
-            client.generate_content(prompt, model=self.model), timeout)
-        self._refresh_window()
-        return out.text or ""
+        """One generate_content call, with cookie-expiry recovery in the middle of a run."""
+        import auth_recovery as ar
+        for attempt in (1, 2):
+            try:
+                client = await self._ensure()
+                out = await asyncio.wait_for(
+                    client.generate_content(prompt, model=self.model), timeout)
+                self._refresh_window()
+                return out.text or ""
+            except asyncio.TimeoutError:
+                raise
+            except Exception as e:
+                # A dead cookie jar is not a content failure: rebuild and try once more
+                # before the supervisor treats the run as over.
+                if attempt == 2 or not ar.is_auth_error(e):
+                    raise
+                log(f"auth failure mid-run ({str(e)[:120]}); attempting recovery")
+                await self._drop_client()
+                self._client = await ar.recover()  # raises AuthExpired if hopeless
+                self._refresh_window()
 
     async def call(self, role, prompt, cycle=None):
         """Returns (text, outcome) where outcome is ok | error_card | stall."""
@@ -386,6 +417,12 @@ class Agent:
         except asyncio.TimeoutError:
             return "", "stall"
         except Exception as e:
+            import auth_recovery as ar
+            if isinstance(e, ar.AuthExpired) or ar.is_auth_error(e):
+                # recovery already ran inside loom_client; this is the terminal case
+                self.auth_dead = True
+                log(f"agent:{role} AUTH EXPIRED: {str(e)[:200]}")
+                return "", "auth"
             msg = str(e) or type(e).__name__
             log(f"agent:{role} transport error: {msg[:200]}")
             if "timeout" in type(e).__name__.lower():
@@ -603,6 +640,17 @@ FAKE = {"supervisor": _fake_supervisor, "thinker": _fake_thinker,
 # ---------------------------------------------------------------- loop
 
 
+def _auth_halt(agent, bb, cycle, budget):
+    """Stop cleanly when cookies are dead: checkpoint is saved by the finally block."""
+    if not getattr(agent, "auth_dead", False):
+        return False
+    budget.halted = "auth_expired"
+    log(f"AUTH HALT at cycle {cycle}: cookies expired. Checkpoint saved; refresh "
+        f"state/cookies.json and re-run with --resume (see state/AUTH_REQUIRED)")
+    bb.append("auth_halt", {"cycle": cycle, "budget": budget.to_dict()}, cycle, "supervisor")
+    return True
+
+
 async def run(a):
     os.makedirs(STATE, exist_ok=True)
     bb = Blackboard()
@@ -639,6 +687,8 @@ async def run(a):
         log("frontier empty: seeding from instructor")
         text, out = await agent.call("instructor", assemble("instructor", None, bb,
                                                             extra=a.problem), start_cycle)
+        if _auth_halt(agent, bb, start_cycle, budget):
+            return 3
         data = extract_json(text) or {}
         for t in data.get("tasks", []):
             frontier.add(Task(t["id"], t["title"], int(t.get("depth", 0)),
@@ -663,6 +713,8 @@ async def run(a):
                 text, out = await agent.call("instructor",
                                              assemble("instructor", None, bb), cycle)
                 budget.charge(out, 0)
+                if _auth_halt(agent, bb, cycle, budget):
+                    break
                 data = extract_json(text) or {}
                 added = [frontier.add(Task(t["id"], t["title"], int(t.get("depth", 0)),
                                           t.get("depends_on", [])))
@@ -687,6 +739,8 @@ async def run(a):
             idea_text, out1 = await agent.call("thinker",
                                                assemble("thinker", task, bb), cycle)
             budget.charge(out1, 0)
+            if _auth_halt(agent, bb, cycle, budget):
+                break
             idea = extract_json(idea_text)
             if not idea or out1 != "ok":
                 retries[task.id] = retries.get(task.id, 0) + 1
@@ -698,6 +752,8 @@ async def run(a):
                 verdict_text, out2 = await agent.call(
                     "critic", assemble("critic", task, bb, extra=json.dumps(idea)), cycle)
                 budget.charge(out2, 0)
+                if _auth_halt(agent, bb, cycle, budget):
+                    break
                 verdict = extract_json(verdict_text) or {"verdict": "FAIL",
                                                          "flaw": f"unparsable critic output ({out2})"}
                 bb.append("verdict", verdict, cycle, "critic")
@@ -731,6 +787,8 @@ async def run(a):
                                                assemble("historian", None, bb,
                                                         extra=f"cycles up to {cycle}"), cycle)
                 budget.charge(hout, 0)
+                if _auth_halt(agent, bb, cycle, budget):
+                    break
                 bb.append("compaction", {"summary": (extract_json(htext) or {}).get("summary", "")[:2000],
                                          "outcome": hout}, cycle, "historian")
 
@@ -756,7 +814,7 @@ async def run(a):
             f"credits={budget.credits_spent}/{budget.credit_cap} stalls={budget.stalls}")
         if budget.halted:
             log(f"halted: {budget.halted}")
-    return 0
+    return 3 if budget.halted == "auth_expired" else 0
 
 
 def _handle_retry(task, retries, frontier, budget, bb, cycle, reason):
