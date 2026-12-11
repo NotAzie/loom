@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "saved_at": "2026-12-12T00:45:45+0530",
-  "cycle": 4,
+  "saved_at": "2026-12-12T00:46:09+0530",
+  "cycle": 5,
   "frontier": [
     {
       "id": "s1_map_def",
@@ -15,7 +15,7 @@
       "title": "Prove that for every odd n, 3*n+1 is even, so the step after an odd n is forced to be a halving",
       "depth": 0,
       "depends_on": [],
-      "status": "open"
+      "status": "promoted"
     },
     {
       "id": "s3_even_descends",
@@ -106,8 +106,8 @@
     "max_total_stalls": 12,
     "stall_backoff": 120.0,
     "wall_deadline": 0.0,
-    "credits_spent": 42,
-    "calls": 7,
+    "credits_spent": 60,
+    "calls": 10,
     "stalls": 0,
     "consecutive_stalls": 0,
     "stall_wall_s": 0.0,
@@ -121,5 +121,5 @@
       "s2_odd_step_even": 1
     }
   },
-  "digest": "5c863f7756c75c19"
+  "digest": "12e84a6788abcbd9"
 }
