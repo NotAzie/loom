@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "saved_at": "2026-12-12T00:54:21+0530",
-  "cycle": 26,
+  "saved_at": "2026-12-12T00:54:40+0530",
+  "cycle": 27,
   "frontier": [
     {
       "id": "s1_map_def",
@@ -142,6 +142,15 @@
         "t10"
       ],
       "status": "promoted"
+    },
+    {
+      "id": "t12",
+      "title": "Prove ReachesOne n for all 1 \u2264 n \u2264 16",
+      "depth": 5,
+      "depends_on": [
+        "t9"
+      ],
+      "status": "open"
     }
   ],
   "budget": {
@@ -152,8 +161,8 @@
     "max_total_stalls": 12,
     "stall_backoff": 120.0,
     "wall_deadline": 0.0,
-    "credits_spent": 342,
-    "calls": 57,
+    "credits_spent": 360,
+    "calls": 60,
     "stalls": 0,
     "consecutive_stalls": 0,
     "stall_wall_s": 0.0,
@@ -169,8 +178,9 @@
       "t2": 2,
       "t3": 2,
       "t9": 1,
-      "t7": 1
+      "t7": 1,
+      "t12": 1
     }
   },
-  "digest": "abbb85ae349b10fa"
+  "digest": "876514047ab195c6"
 }
