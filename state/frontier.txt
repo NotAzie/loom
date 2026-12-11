@@ -23,5 +23,5 @@ t17	5	t8,t9	promoted	Prove strict descent after 3 steps for n ≡ 1 (mod 4) with
 t18	5	t9	failed	Define self-contained T and ReachesOne and prove base cases 1 and 2
 t19	6	t18	open	Prove ReachesOne for n = 3 and n = 4 using self-contained definitions
 t20	6	t18,t19	open	Prove ReachesOne for all 1 <= n <= 16 via explicit step unfolding
-t21	5	t8	open	Prove strict descent after 1 step for even n > 0 using local T
+t21	5	t8	promoted	Prove strict descent after 1 step for even n > 0 using local T
 t22	6	t17,t20,t21	open	Prove strong-induction reduction from small base cases and descent lemmas to ReachesOne
