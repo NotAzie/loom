@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "saved_at": "2026-12-12T00:47:13+0530",
-  "cycle": 9,
+  "saved_at": "2026-12-12T00:47:48+0530",
+  "cycle": 10,
   "frontier": [
     {
       "id": "s1_map_def",
@@ -36,7 +36,7 @@
       "title": "Verify computationally that the only cycle in the Collatz graph with all entries <= 1000 is 1 -> 4 -> 2 -> 1",
       "depth": 0,
       "depends_on": [],
-      "status": "open"
+      "status": "failed"
     },
     {
       "id": "t1",
@@ -106,8 +106,8 @@
     "max_total_stalls": 12,
     "stall_backoff": 120.0,
     "wall_deadline": 0.0,
-    "credits_spent": 108,
-    "calls": 18,
+    "credits_spent": 126,
+    "calls": 21,
     "stalls": 0,
     "consecutive_stalls": 0,
     "stall_wall_s": 0.0,
@@ -119,8 +119,8 @@
     "retries": {
       "s1_map_def": 1,
       "s2_odd_step_even": 1,
-      "s5_small_cycles": 2
+      "s5_small_cycles": 3
     }
   },
-  "digest": "7ad3738339595d3f"
+  "digest": "95c7d27dc3574d1e"
 }
