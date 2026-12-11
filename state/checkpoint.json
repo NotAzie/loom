@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "saved_at": "2026-12-12T00:50:54+0530",
-  "cycle": 19,
+  "saved_at": "2026-12-12T00:51:22+0530",
+  "cycle": 20,
   "frontier": [
     {
       "id": "s1_map_def",
@@ -96,6 +96,52 @@
         "t1"
       ],
       "status": "promoted"
+    },
+    {
+      "id": "t7",
+      "title": "Prove T^[k] n > 0 for all k when 0 < n",
+      "depth": 3,
+      "depends_on": [
+        "t6"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t8",
+      "title": "Define reaches_one predicate and establish basic step closure (reaches_one (T n) -> reaches_one n)",
+      "depth": 2,
+      "depends_on": [
+        "t1"
+      ],
+      "status": "promoted"
+    },
+    {
+      "id": "t9",
+      "title": "Prove that every number of the form 4*k + 1 reaches a strictly smaller value in 3 steps",
+      "depth": 2,
+      "depends_on": [
+        "s4_accelerated_mod4"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t10",
+      "title": "Prove convergence for powers of 2: reaches_one (2^m) for all m : Nat",
+      "depth": 3,
+      "depends_on": [
+        "t8"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t11",
+      "title": "Prove bounded verification for small starting values (1 <= n <= 16) reaching 1",
+      "depth": 3,
+      "depends_on": [
+        "t8",
+        "t10"
+      ],
+      "status": "open"
     }
   ],
   "budget": {
@@ -106,8 +152,8 @@
     "max_total_stalls": 12,
     "stall_backoff": 120.0,
     "wall_deadline": 0.0,
-    "credits_spent": 240,
-    "calls": 40,
+    "credits_spent": 264,
+    "calls": 44,
     "stalls": 0,
     "consecutive_stalls": 0,
     "stall_wall_s": 0.0,
@@ -124,5 +170,5 @@
       "t3": 2
     }
   },
-  "digest": "06e33ddd750f27e1"
+  "digest": "9f3c2165aaad7030"
 }
