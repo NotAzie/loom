@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "saved_at": "2026-12-12T00:46:21+0530",
-  "cycle": 6,
+  "saved_at": "2026-12-12T00:46:35+0530",
+  "cycle": 7,
   "frontier": [
     {
       "id": "s1_map_def",
@@ -29,7 +29,7 @@
       "title": "Prove that for every k, applying T twice to 4*k+3 gives 6*k+5, i.e. the map has a closed form after two steps on the n \u2261 3 (mod 4) class",
       "depth": 0,
       "depends_on": [],
-      "status": "open"
+      "status": "promoted"
     },
     {
       "id": "s5_small_cycles",
@@ -106,8 +106,8 @@
     "max_total_stalls": 12,
     "stall_backoff": 120.0,
     "wall_deadline": 0.0,
-    "credits_spent": 72,
-    "calls": 12,
+    "credits_spent": 84,
+    "calls": 14,
     "stalls": 0,
     "consecutive_stalls": 0,
     "stall_wall_s": 0.0,
@@ -121,5 +121,5 @@
       "s2_odd_step_even": 1
     }
   },
-  "digest": "1c48bf016a7bef14"
+  "digest": "4d08ac69a9f89bdd"
 }
