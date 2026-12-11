@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "saved_at": "2026-12-12T00:55:10+0530",
-  "cycle": 29,
+  "saved_at": "2026-12-12T00:55:38+0530",
+  "cycle": 30,
   "frontier": [
     {
       "id": "s1_map_def",
@@ -151,6 +151,54 @@
         "t9"
       ],
       "status": "failed"
+    },
+    {
+      "id": "t13",
+      "title": "Import LoomLean modules defining T and ReachesOne and prove ReachesOne 1 and ReachesOne 2",
+      "depth": 5,
+      "depends_on": [
+        "t9"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t14",
+      "title": "Prove ReachesOne n for 3 \u2264 n \u2264 8 using imported T and ReachesOne",
+      "depth": 6,
+      "depends_on": [
+        "t13"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t15",
+      "title": "Prove ReachesOne n for 9 \u2264 n \u2264 16 using imported T and ReachesOne",
+      "depth": 6,
+      "depends_on": [
+        "t13"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t16",
+      "title": "Combine t13\u2013t15 into reaches_one_le_16 for all 1 \u2264 n \u2264 16",
+      "depth": 7,
+      "depends_on": [
+        "t13",
+        "t14",
+        "t15"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t17",
+      "title": "Prove strict descent after 3 steps for n \u2261 1 (mod 4) with n > 1",
+      "depth": 5,
+      "depends_on": [
+        "t8",
+        "t9"
+      ],
+      "status": "open"
     }
   ],
   "budget": {
@@ -161,8 +209,8 @@
     "max_total_stalls": 12,
     "stall_backoff": 120.0,
     "wall_deadline": 0.0,
-    "credits_spent": 384,
-    "calls": 64,
+    "credits_spent": 408,
+    "calls": 68,
     "stalls": 0,
     "consecutive_stalls": 0,
     "stall_wall_s": 0.0,
@@ -179,8 +227,9 @@
       "t3": 2,
       "t9": 1,
       "t7": 1,
-      "t12": 3
+      "t12": 3,
+      "t13": 1
     }
   },
-  "digest": "70665f7bcc4acc53"
+  "digest": "fea5948b8be222a0"
 }
