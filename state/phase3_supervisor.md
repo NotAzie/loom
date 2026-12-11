@@ -132,3 +132,51 @@ the correction logged on the blackboard rather than quietly overwritten.
 
 `t5` was then formalized and built under the sandbox to prove the seeded work is real:
 `t5 build: pass exit 0 | sandbox bwrap`.
+
+## s5 numeric harness
+
+`collatz_harness.py` (gmpy2 2.3.2, `requirements.txt`) backs subgoal `s5`:
+
+| command | what it does |
+|---|---|
+| `selftest` | total stopping times vs 26 OEIS A006577 values; accelerated step vs slow stepping for odd n < 5000 |
+| `stopping --limit N` | memoised scan; record stopping time + peak trajectory value |
+| `cycles --bound B` | every cycle of the map with all entries in 1..B, via a colouring walk of the restricted functional graph |
+| `certify --bound B` | per-n step counts + cycle list, as a certificate a Lean proof can consume |
+
+Results (all re-run, not quoted):
+
+- `selftest`: 26/26 match, 0 mismatches, accelerated == slow. Includes 837799 → 524.
+- `cycles --bound 1000`: exactly one cycle, `1 → 4 → 2`. s5's assertion holds.
+- `cycles --bound 1000000`: still exactly one cycle, in 0.66 s — the claim is
+  strengthened a thousandfold beyond what s5 asks.
+- `stopping --limit 1000000`: record n = 837799 with 524 steps and peak value
+  2,974,984,576 — independently reproducing the published record.
+- `certify --bound 1000`: fuel 178, 1000 trajectories (`state/collatz/`).
+
+The certificate is machine-checked in Lean, not just printed
+(`state/collatz/s5_leancheck.lean`):
+
+```lean
+theorem s5_all_reach_one :
+    (List.range 1000).all (fun i => reachesIn 1 178 (i + 1)) = true := by
+  native_decide
+```
+
+Builds under the sandbox, and a negative control with fuel 100 **fails**, so the
+check is not vacuous. Cycle absence is *not* yet machine-checked in Lean — that part
+rests on the exhaustive Python walk.
+
+## First tactic-level task under s1
+
+`seed_frontier.py --focus s1_map_def` got the instructor to emit `t6` (depth 2,
+depends on `t1`):
+
+```lean
+theorem T_pos (n : Nat) (hn : 0 < n) : 0 < T n
+```
+
+Verified closable before being accepted, by building it: `unfold T; split <;> omega`
+→ `pass exit 0`. Two of three candidate proofs pass; `unfold T; omega` alone fails,
+so the task needs a case split — which is what makes it a real tactic-level task
+rather than a one-word `decide`.
