@@ -144,6 +144,6 @@
     "phase1": "OPEN (criterion 2 restated; gemini-pro does not exist, gemini-4-hydrogen is the Pro-meter model)",
     "phase2": "OPEN under criteria v2",
     "phase3_may_begin": true,
-    "open_conditions": "none blocking; cookie time-to-failure and Lean verification remain monitored/UNVERIFIED"
+    "open_conditions": "none blocking; cookie time-to-failure remains monitored. Lean verification is now available: Lean 4.36.0 + Mathlib v4.36.0 installed project-locally, lake build verified pass/fail."
   }
 }

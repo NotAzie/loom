@@ -11,7 +11,8 @@ checkpointing. Role instructions live in `roles/*.md`, one file per agent.
 | Frontier | `state/frontier.txt`, tab-separated, atomic rewrite; `next_ready()` only returns tasks whose deps are all `promoted` |
 | Memory | `state/blackboard.jsonl` append-only (one JSON object per event, monotonic `seq`) + SQLite FTS5 index in `state/blackboard.db` |
 | Retrieval-only prompts | `assemble()` pulls at most 12 FTS-matched events and hard-truncates at 160 000 chars (~40k tokens) |
-| Verification | `run_lake()` runs `lake build`, exit code is truth; if Lean is absent it returns `"unavailable"` and **nothing is promoted** |
+| Verification | `run_lake(module)` runs `lake build LoomLean.<module>` against the project-local Lean 4.36.0 + Mathlib v4.36.0; exit code is truth. If Lean is absent it returns `"unavailable"` and **nothing is promoted** |
+| Git | `git_commit()` commits the turn after every cycle; skips cleanly outside a repo |
 | Retries | 1 initial + 2 retries per task, then the task is marked `failed`, written to `FAILED.md`, and the loop moves on |
 | Checkpointing | `state/checkpoint.json` after every cycle: cycle number, full frontier, budget state, retry counts, sha256 digest; written atomically via tmp+replace |
 | Resume | `--resume` restores frontier, budget and retry counts, clears a prior halt, and continues cycle numbering |
@@ -48,15 +49,29 @@ Grounded in the measured numbers, not the spec's guesses:
    `FAILED.md`, and the dependency-deadlock halt fired correctly.
 4. Fake-run artifacts moved to `state/testrun/` so a real run starts clean.
 
+## Verification environment (installed this session)
+
+- **Lean 4.36.0**, installed by elan into `state/lean/.elan` — nothing in `$HOME`.
+- **Mathlib pinned to v4.36.0**, resolved commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`,
+  recorded in `state/lean/proj/lake-manifest.json`.
+- Mathlib prebuilt cache fetched (9117 files), so a lemma builds in ~10–20 s rather
+  than requiring a multi-hour Mathlib build.
+- `lake build` on the project: **18252 jobs, rc=0** in ~25 s.
+
+### A trap worth recording
+
+A bare `lake build` builds only the library ROOT module. A submodule written to
+`LoomLean/<name>.lean` was silently skipped, and a deliberately false lemma
+(`(1 : Nat) = 2 := rfl`) reported **`pass`**. The fix is mandatory target naming:
+`lake build LoomLean.<name>`. Both directions are verified in
+`state/lean_verify_test.txt`: good lemma `pass exit 0`, false lemma `fail exit 1`.
+
 ## What is NOT built or verified
 
-- **No Lean.** `lake`, `lean`, `elan` are all MISSING on this host. Until Lean 4 +
-  Mathlib exist, every candidate is demoted and Phase 3's "at least one lemma survives
-  a real `lake build`" criterion cannot pass. The supervisor refuses to fake it.
-- **No git commits per turn.** This project is not a git repository
-  (`fatal: not a git repository`). The loop records blackboard events but does not
-  commit; wiring `git commit` needs a repo to exist first.
-- **No real 50-cycle run.** That requires Lean and a multi-hour budget window; it has
-  not been executed.
-- **No build container / network isolation.** The spec's "no network inside the build
-  container" needs the container to exist first.
+- **No real 50-cycle run.** That needs a real model, a multi-hour budget window and a
+  populated frontier; it has not been executed.
+- **No build container / network isolation.** `lake build` runs directly in
+  `state/lean/proj`; the spec's "no network inside the build container" needs a
+  container that does not exist yet.
+- **The cached Mathlib makes builds fast but network-dependent on a fresh clone**
+  (`lake exe cache get` needs access to cache.mathlib.org once).

@@ -60,11 +60,9 @@ signature.
 - No criterion was satisfied by relabelling an unverified guess.
 - Two items remain explicitly **UNVERIFIED** and are *not* gate blockers:
   1. exact cookie time-to-failure (being measured continuously by the monitor);
-  2. `lake build` verification, because **Lean is not installed on this host**
-     (`lake`, `lean`, `elan` all MISSING). The supervisor records
-     `build.status = "unavailable"` and **refuses to promote anything** in that state,
-     so Phase 3 can run its loop but cannot satisfy "at least one lemma survives a real
-     `lake build`" until Lean exists.
+  2. ~~`lake build` verification, because Lean is not installed~~ — **resolved after this
+     gate decision**: Lean 4.36.0 + Mathlib v4.36.0 are now installed project-locally and
+     `lake build` genuinely passes/fails a lemma. See `state/phase3_supervisor.md`.
 - Phase 3 acceptance criteria are untouched: the "50 cycles unattended", "one lemma
   survives `lake build`", "quota under budget", and "crash resumes from checkpoint"
   bars still apply and are still unmet.
