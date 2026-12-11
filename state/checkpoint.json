@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "saved_at": "2026-12-12T00:57:31+0530",
-  "cycle": 37,
+  "saved_at": "2026-12-12T00:57:48+0530",
+  "cycle": 38,
   "frontier": [
     {
       "id": "s1_map_def",
@@ -247,6 +247,43 @@
         "t21"
       ],
       "status": "open"
+    },
+    {
+      "id": "t23",
+      "title": "Prove strict descent after 2 steps for odd n \u2261 1 (mod 4) with n > 1 using core Nat and omega",
+      "depth": 6,
+      "depends_on": [
+        "t21"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t24",
+      "title": "Prove 3-step bound T (T (T n)) < 2 * n for odd n \u2261 3 (mod 4) using core Nat and omega",
+      "depth": 6,
+      "depends_on": [
+        "t21"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t25",
+      "title": "Prove backward reachability closure under one Collatz step using recursive iterT",
+      "depth": 6,
+      "depends_on": [
+        "t22"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t26",
+      "title": "Prove reachability for all powers of two (2 ^ m) by induction on m using core Nat",
+      "depth": 7,
+      "depends_on": [
+        "t22",
+        "t25"
+      ],
+      "status": "open"
     }
   ],
   "budget": {
@@ -257,8 +294,8 @@
     "max_total_stalls": 12,
     "stall_backoff": 120.0,
     "wall_deadline": 0.0,
-    "credits_spent": 504,
-    "calls": 84,
+    "credits_spent": 522,
+    "calls": 87,
     "stalls": 0,
     "consecutive_stalls": 0,
     "stall_wall_s": 0.0,
@@ -277,8 +314,9 @@
       "t7": 1,
       "t12": 3,
       "t13": 3,
-      "t18": 3
+      "t18": 3,
+      "t23": 1
     }
   },
-  "digest": "a1975fcd95e9c533"
+  "digest": "ddcb4b9c8a05e8a0"
 }
