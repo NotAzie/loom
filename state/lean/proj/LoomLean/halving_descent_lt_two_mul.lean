@@ -1,0 +1,1 @@
+theorem halving_descent_lt_two_mul (k : Nat) (hk : 0 < k) : k < 2 * k := by omega
