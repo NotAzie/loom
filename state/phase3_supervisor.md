@@ -11,7 +11,7 @@ checkpointing. Role instructions live in `roles/*.md`, one file per agent.
 | Frontier | `state/frontier.txt`, tab-separated, atomic rewrite; `next_ready()` only returns tasks whose deps are all `promoted` |
 | Memory | `state/blackboard.jsonl` append-only (one JSON object per event, monotonic `seq`) + SQLite FTS5 index in `state/blackboard.db` |
 | Retrieval-only prompts | `assemble()` pulls at most 12 FTS-matched events and hard-truncates at 160 000 chars (~40k tokens) |
-| Verification | `run_lake(module)` runs `lake build LoomLean.<module>` against the project-local Lean 4.36.0 + Mathlib v4.36.0; exit code is truth. If Lean is absent it returns `"unavailable"` and **nothing is promoted** |
+| Verification | `run_lake(module)` runs `lake build LoomLean.<module>` **inside a network-isolated sandbox** against the project-local Lean 4.36.0 + Mathlib v4.36.0; exit code is truth. If Lean or the sandbox is unavailable it returns `"unavailable"` and **nothing is promoted** |
 | Git | `git_commit()` commits the turn after every cycle; skips cleanly outside a repo |
 | Retries | 1 initial + 2 retries per task, then the task is marked `failed`, written to `FAILED.md`, and the loop moves on |
 | Checkpointing | `state/checkpoint.json` after every cycle: cycle number, full frontier, budget state, retry counts, sha256 digest; written atomically via tmp+replace |
@@ -66,12 +66,44 @@ A bare `lake build` builds only the library ROOT module. A submodule written to
 `lake build LoomLean.<name>`. Both directions are verified in
 `state/lean_verify_test.txt`: good lemma `pass exit 0`, false lemma `fail exit 1`.
 
+## Network-isolated build sandbox
+
+Every `lake build` runs inside `bwrap` with `--unshare-net`:
+
+```
+bwrap --unshare-net --unshare-pid --die-with-parent \
+      --ro-bind / / --bind state/lean state/lean \
+      --dev /dev --proc /proc --tmpfs /tmp \
+      --chdir state/lean/proj \
+      -- lake build LoomLean.<module>
+```
+
+- `/` is read-only; only `state/lean` is writable, so Lean can write build artifacts
+  but cannot touch the rest of the project.
+- `--unshare-net` gives the build **no network interfaces at all**. Verified inside:
+  `bash: connect: Network is unreachable`.
+- `--unshare-pid` + `--die-with-parent` mean no leaked build processes.
+- **Fail-closed.** `verify_sandbox()` probes `/dev/tcp/1.1.1.1/443` before any build; if
+  the connection succeeds, or if neither `bwrap` nor `unshare` exists, `run_lake`
+  returns `unavailable` and refuses to build rather than building with network access.
+- Each build event on the blackboard records `sandbox` and `network_blocked`.
+
+Verified in `state/lean_sandbox_test.txt`:
+
+```
+sandbox probe: {'verified': True, 'kind': 'bwrap', 'reason': 'network unreachable'}
+GOOD: pass exit 0 | sandbox bwrap | network_blocked True
+BAD : fail exit 1 | sandbox bwrap
+no tool -> unavailable | refusing to build with network access
+```
+
+`unshare -n` is the fallback: it blocks the network but does not isolate the
+filesystem. Docker/Podman are installed but unused — a container image would need its
+own Lean toolchain, duplicating ~10 GB the project already has.
+
 ## What is NOT built or verified
 
 - **No real 50-cycle run.** That needs a real model, a multi-hour budget window and a
   populated frontier; it has not been executed.
-- **No build container / network isolation.** `lake build` runs directly in
-  `state/lean/proj`; the spec's "no network inside the build container" needs a
-  container that does not exist yet.
 - **The cached Mathlib makes builds fast but network-dependent on a fresh clone**
-  (`lake exe cache get` needs access to cache.mathlib.org once).
+  (`lake exe cache get` needs access to cache.mathlib.org once, outside the sandbox).

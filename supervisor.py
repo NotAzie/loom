@@ -433,6 +433,54 @@ def lean_env():
     return env
 
 
+LEAN_ROOT = os.path.join(STATE, "lean")  # project + toolchain, writable as a unit
+
+
+def sandbox_argv(cmd):
+    """Wrap a build command so it runs with NO network.
+
+    bwrap gives mount+pid+net namespaces: / is read-only, the Lean tree is writable,
+    /tmp is a tmpfs, and the network namespace has no interfaces. `unshare -n` is the
+    fallback (net namespace only). If neither exists we refuse to build rather than
+    silently build with network access.
+    """
+    env_path = os.path.join(ELAN_HOME, "bin") + ":/usr/local/bin:/usr/bin:/bin"
+    if shutil.which("bwrap"):
+        return (["bwrap", "--unshare-net", "--unshare-pid", "--die-with-parent",
+                 "--ro-bind", "/", "/",
+                 "--bind", LEAN_ROOT, LEAN_ROOT,
+                 "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
+                 "--chdir", LEAN_WS,
+                 "--setenv", "ELAN_HOME", ELAN_HOME,
+                 "--setenv", "PATH", env_path] + cmd), "bwrap"
+    if shutil.which("unshare"):
+        return (["unshare", "-n", "-r", "--"] + cmd), "unshare"
+    return None, None
+
+
+def verify_sandbox():
+    """Prove the sandbox actually has no network. Cached per process."""
+    global _SANDBOX_CHECK
+    try:
+        return _SANDBOX_CHECK
+    except NameError:
+        pass
+    probe, kind = sandbox_argv(["bash", "-c", "exec 3<>/dev/tcp/1.1.1.1/443"])
+    if probe is None:
+        _SANDBOX_CHECK = {"verified": False, "kind": None,
+                          "reason": "no bwrap and no unshare on PATH"}
+        return _SANDBOX_CHECK
+    try:
+        r = subprocess.run(probe, capture_output=True, text=True, timeout=30)
+        blocked = r.returncode != 0
+        _SANDBOX_CHECK = {"verified": blocked, "kind": kind,
+                          "reason": "network unreachable" if blocked else "CONNECT SUCCEEDED"}
+    except Exception as e:
+        _SANDBOX_CHECK = {"verified": False, "kind": kind,
+                          "reason": f"probe failed to run: {type(e).__name__}"}
+    return _SANDBOX_CHECK
+
+
 def run_lake(module=None):
     """lake build exit code is truth. If Lean is absent, say so; never promote.
 
@@ -446,14 +494,22 @@ def run_lake(module=None):
         return {"status": "unavailable", "reason": "lake not installed (no elan, no PATH lake)"}
     if not os.path.exists(os.path.join(LEAN_WS, "lakefile.toml")):
         return {"status": "unavailable", "reason": f"no lake project at {LEAN_WS}"}
+    box = verify_sandbox()
+    if not box["verified"]:
+        return {"status": "unavailable",
+                "reason": f"network-isolated build unavailable ({box['reason']}); "
+                          f"refusing to build with network access"}
     cmd = [lake, "build"] + ([f"LoomLean.{module}"] if module else [])
+    wrapped, kind = sandbox_argv(cmd)
     try:
-        p = subprocess.run(cmd, cwd=LEAN_WS, capture_output=True,
+        p = subprocess.run(wrapped, cwd=LEAN_WS, capture_output=True,
                            text=True, timeout=900, env=lean_env())
     except subprocess.TimeoutExpired:
-        return {"status": "timeout", "reason": "lake build exceeded 900s"}
+        return {"status": "timeout", "reason": "lake build exceeded 900s",
+                "sandbox": kind}
     return {"status": "pass" if p.returncode == 0 else "fail",
             "target": " ".join(cmd[1:]),
+            "sandbox": kind, "network_blocked": True,
             "exit_code": p.returncode,
             "stdout_tail": (p.stdout or "")[-2000:],
             "stderr_tail": (p.stderr or "")[-2000:]}
