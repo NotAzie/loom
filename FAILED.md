@@ -35,3 +35,10 @@
 - cycle: 40
 - ts: 2026-12-12T00:58:06+0530
 
+## t24: Prove 3-step bound T (T (T n)) < 2 * n for odd n ≡ 3 (mod 4) using core Nat and omega
+
+- failed after 3 attempts
+- last reason: The claimed inequality T (T (T n)) < 2 * n is mathematically false for every n ≡ 3 (mod 4): writing n = 4k + 3 gives T(n) = 12k + 10, T(12k + 10) = 6k + 5 (odd), and T(6k + 5) = 18k + 16 > 8k + 6 = 2n (for example, n = 3 yields T(T(T(3))) = 16 > 6). Consequently, the final `omega` tactic fails to close the goal.
+- cycle: 43
+- ts: 2026-12-12T00:58:50+0530
+
