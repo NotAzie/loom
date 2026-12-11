@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "saved_at": "2026-12-12T00:53:23+0530",
-  "cycle": 24,
+  "saved_at": "2026-12-12T00:53:51+0530",
+  "cycle": 25,
   "frontier": [
     {
       "id": "s1_map_def",
@@ -152,8 +152,8 @@
     "max_total_stalls": 12,
     "stall_backoff": 120.0,
     "wall_deadline": 0.0,
-    "credits_spent": 312,
-    "calls": 52,
+    "credits_spent": 330,
+    "calls": 55,
     "stalls": 0,
     "consecutive_stalls": 0,
     "stall_wall_s": 0.0,
@@ -168,8 +168,9 @@
       "s5_small_cycles": 3,
       "t2": 2,
       "t3": 2,
-      "t9": 1
+      "t9": 1,
+      "t7": 1
     }
   },
-  "digest": "8700f656ee58a064"
+  "digest": "cc87de3c5e2a364f"
 }
