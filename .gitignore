@@ -15,3 +15,4 @@ state/lean/proj/ba/
 # vendored clone (pinned by commit + local patch in loom_vendor.patch)
 vendor/
 state/testrun/gitcheck/
+state/lean/*.lean

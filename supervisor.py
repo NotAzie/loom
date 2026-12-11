@@ -39,7 +39,8 @@ FTS_DB = os.path.join(STATE, "blackboard.db")
 FRONTIER = os.path.join(STATE, "frontier.txt")
 CHECKPOINT = os.path.join(STATE, "checkpoint.json")
 FAILED_MD = os.path.join(ROOT, "FAILED.md")
-LEAN_WS = os.path.join(STATE, "lean")
+LEAN_WS = os.path.join(STATE, "lean", "proj")
+ELAN_HOME = os.path.join(STATE, "lean", ".elan")
 
 MAX_PROMPT_CHARS = 160_000  # ~40k tokens at 4 chars/token
 ROLE_FILES = ("supervisor", "thinker", "critic", "instructor", "historian")
@@ -424,17 +425,35 @@ def assemble(role, task, blackboard, extra=""):
 # ---------------------------------------------------------------- verification
 
 
-def run_lake():
-    """lake build exit code is truth. If Lean is absent, say so; never promote."""
-    if not shutil.which("lake"):
-        return {"status": "unavailable", "reason": "lake not installed on this host"}
-    os.makedirs(LEAN_WS, exist_ok=True)
+def lean_env():
+    """Project-local elan toolchain, never the one in $HOME."""
+    env = dict(os.environ)
+    env["ELAN_HOME"] = ELAN_HOME
+    env["PATH"] = os.path.join(ELAN_HOME, "bin") + os.pathsep + env.get("PATH", "")
+    return env
+
+
+def run_lake(module=None):
+    """lake build exit code is truth. If Lean is absent, say so; never promote.
+
+    `module` must be named explicitly: a bare `lake build` only builds the library's
+    ROOT module and silently skips LoomLean/<name>.lean submodules (verified — a
+    deliberately false lemma "passed" until the target was named).
+    """
+    lake = os.path.join(ELAN_HOME, "bin", "lake")
+    lake = lake if os.path.exists(lake) else shutil.which("lake")
+    if not lake:
+        return {"status": "unavailable", "reason": "lake not installed (no elan, no PATH lake)"}
+    if not os.path.exists(os.path.join(LEAN_WS, "lakefile.toml")):
+        return {"status": "unavailable", "reason": f"no lake project at {LEAN_WS}"}
+    cmd = [lake, "build"] + ([f"LoomLean.{module}"] if module else [])
     try:
-        p = subprocess.run(["lake", "build"], cwd=LEAN_WS, capture_output=True,
-                           text=True, timeout=900)
+        p = subprocess.run(cmd, cwd=LEAN_WS, capture_output=True,
+                           text=True, timeout=900, env=lean_env())
     except subprocess.TimeoutExpired:
         return {"status": "timeout", "reason": "lake build exceeded 900s"}
     return {"status": "pass" if p.returncode == 0 else "fail",
+            "target": " ".join(cmd[1:]),
             "exit_code": p.returncode,
             "stdout_tail": (p.stdout or "")[-2000:],
             "stderr_tail": (p.stderr or "")[-2000:]}
@@ -471,11 +490,15 @@ def git_commit(message, cwd=None):
 
 
 def write_lean(task, idea):
-    os.makedirs(LEAN_WS, exist_ok=True)
+    """Write into the LoomLean library so `lake build` can target the module.
+    The lakefile declares `[[lean_lib]] name = "LoomLean"`, so modules are
+    LoomLean.lean and LoomLean/<name>.lean. Returns (path, module_name)."""
+    libdir = os.path.join(LEAN_WS, "LoomLean")
+    os.makedirs(libdir, exist_ok=True)
     name = re.sub(r"[^A-Za-z0-9_]", "_", idea.get("lemma_name") or task.id)
-    path = os.path.join(LEAN_WS, f"{name}.lean")
+    path = os.path.join(libdir, f"{name}.lean")
     atomic_write(path, idea.get("lean") or "")
-    return path
+    return path, name
 
 
 # ---------------------------------------------------------------- fake agents
@@ -624,8 +647,8 @@ async def run(a):
                 bb.append("verdict", verdict, cycle, "critic")
 
                 if verdict.get("verdict") == "PASS":
-                    path = write_lean(task, idea)
-                    build = run_lake()
+                    path, module = write_lean(task, idea)
+                    build = run_lake(module)
                     bb.append("build", {"file": path, **build}, cycle, "supervisor")
                     if build["status"] == "pass":
                         frontier.set_status(task.id, "promoted")
@@ -636,8 +659,11 @@ async def run(a):
                         bb.append("demote", {"task": task.id, "build_status": build["status"],
                                              "retry": retries[task.id]}, cycle, "supervisor")
                         log(f"  demoted {task.id}: build {build['status']}")
+                        if os.path.exists(path):
+                            os.remove(path)  # keep the workspace buildable
+                        err = (build.get("stderr_tail") or "").strip().splitlines()
                         _handle_retry(task, retries, frontier, budget, bb, cycle,
-                                      f"build {build['status']}")
+                                      f"build {build['status']}" + (f": {err[-1][:160]}" if err else ""))
                 else:
                     retries[task.id] = retries.get(task.id, 0) + 1
                     _handle_retry(task, retries, frontier, budget, bb, cycle,
