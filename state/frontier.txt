@@ -13,4 +13,4 @@ t7	3	t6	open	Prove T^[k] n > 0 for all k when 0 < n
 t8	2	t1	promoted	Define reaches_one predicate and establish basic step closure (reaches_one (T n) -> reaches_one n)
 t9	2	s4_accelerated_mod4	promoted	Prove that every number of the form 4*k + 1 reaches a strictly smaller value in 3 steps
 t10	3	t8	promoted	Prove convergence for powers of 2: reaches_one (2^m) for all m : Nat
-t11	3	t8,t10	open	Prove bounded verification for small starting values (1 <= n <= 16) reaching 1
+t11	3	t8,t10	promoted	Prove bounded verification for small starting values (1 <= n <= 16) reaching 1
