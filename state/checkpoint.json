@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "saved_at": "2026-12-12T00:58:50+0530",
-  "cycle": 43,
+  "saved_at": "2026-12-12T00:58:58+0530",
+  "cycle": 44,
   "frontier": [
     {
       "id": "s1_map_def",
@@ -284,6 +284,33 @@
         "t25"
       ],
       "status": "open"
+    },
+    {
+      "id": "t27",
+      "title": "Prove 4-step strict descent T (T (T (T n))) < n for odd n \u2261 1 (mod 8) with n > 1 using core Nat and omega",
+      "depth": 7,
+      "depends_on": [
+        "t26"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t28",
+      "title": "Prove 4-step strict descent T (T (T (T n))) < n for odd n \u2261 5 (mod 8) using core Nat and omega",
+      "depth": 7,
+      "depends_on": [
+        "t26"
+      ],
+      "status": "open"
+    },
+    {
+      "id": "t29",
+      "title": "Prove 4-step exact expansion T (T (T (T (8 * k + 3)))) = 9 * k + 4 using core Nat and omega",
+      "depth": 7,
+      "depends_on": [
+        "t25"
+      ],
+      "status": "open"
     }
   ],
   "budget": {
@@ -294,8 +321,8 @@
     "max_total_stalls": 12,
     "stall_backoff": 120.0,
     "wall_deadline": 0.0,
-    "credits_spent": 588,
-    "calls": 98,
+    "credits_spent": 594,
+    "calls": 99,
     "stalls": 0,
     "consecutive_stalls": 0,
     "stall_wall_s": 0.0,
@@ -319,5 +346,5 @@
       "t24": 3
     }
   },
-  "digest": "df1e52f95b025036"
+  "digest": "5ad6d608b1689b33"
 }
