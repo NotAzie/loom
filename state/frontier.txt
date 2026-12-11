@@ -8,3 +8,4 @@ t2	1	s1_map_def,s2_odd_step_even	open	Rewrite T (2*k + 1) as 6*k + 4 and prove i
 t3	1	s1_map_def,s3_even_descends	open	Prove k < 2*k for all k > 0 to establish halving descent
 t4	1	s1_map_def,s2_odd_step_even,s4_accelerated_mod4	open	Evaluate T (T (4*k + 3)) as 6*k + 5
 t5	1	s1_map_def,s5_small_cycles	open	Prove T 1 = 4, T 4 = 2, and T 2 = 1 by direct evaluation
+t6	2	t1	open	def T (n : Nat) : Nat := if n % 2 = 0 then n / 2 else 3 * n + 1; theorem T_pos (n : Nat) (hn : 0 < n) : 0 < T n

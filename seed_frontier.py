@@ -28,6 +28,26 @@ def load_seed(path=SEED):
         return json.load(f)
 
 
+def focus_prompt(task, frontier, bb):
+    """Ask the instructor for ONE tactic-level child the thinker can actually close."""
+    children = [t for t in frontier.tasks if task.id in t.depends_on]
+    existing = "\n".join(f"- {t.id}: {t.title}" for t in children) or "(none)"
+    extra = (
+        "PROBLEM: Collatz conjecture: for every n : Nat with n > 0, the trajectory "
+        "under T(n) = n/2 if even else 3n+1 eventually reaches 1.\n\n"
+        f"FOCUS TASK {task.id}: {task.title}\n\n"
+        f"Children already derived from it:\n{existing}\n\n"
+        "Propose EXACTLY ONE next task, and make it tactic-level: a task a thinker can "
+        "close in a SINGLE Lean 4 file that starts with `import Mathlib`, runs in under "
+        "15 lines, and is finished by decide / simp / omega / norm_num / native_decide.\n"
+        "It must restate the definition it needs inline (e.g. def T (n : Nat) : Nat := ...), "
+        "and it must be a TRUE statement. No 'prove the conjecture'-style leaps.\n\n"
+        'Return: {"tasks": [{"id": "t6", "title": "<the exact Lean-level claim>", '
+        '"depth": 2, "depends_on": ["t1"], "rationale": "<one sentence>"}]}'
+    )
+    return assemble("instructor", None, bb, extra=extra)
+
+
 def prompt_for(seed, bb):
     seeds = "\n".join(f"- {s['id']}: {s['title']}\n    why: {s['why']}" for s in seed["seeds"])
     extra = (
@@ -47,6 +67,7 @@ async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--model", default="gemini-auto")
+    ap.add_argument("--focus", help="decompose this existing task id only")
     a = ap.parse_args()
 
     seed = load_seed()
@@ -54,7 +75,11 @@ async def main():
     frontier = Frontier()
     budget = BudgetGuard()
 
-    prompt = prompt_for(seed, bb)
+    focus_task = next((t for t in frontier.tasks if t.id == a.focus), None) if a.focus else None
+    if a.focus and not focus_task:
+        print(f"no such task: {a.focus}")
+        return 4
+    prompt = focus_prompt(focus_task, frontier, bb) if focus_task else prompt_for(seed, bb)
     print(f"instructor prompt: {len(prompt)} chars (~{len(prompt)//4} tokens)")
     if a.dry_run:
         print("--- prompt preview ---")
@@ -62,12 +87,13 @@ async def main():
         print("\n(dry run: frontier untouched, no quota spent)")
         return 0
 
-    added = 0
-    for s in seed["seeds"]:
-        if frontier.add(Task(s["id"], s["title"], depth=0, depends_on=[])):
-            added += 1
-    print(f"seeded {added} top-level subgoals")
-    bb.append("seed", {"added": added, "ids": [s["id"] for s in seed["seeds"]]}, 0, "supervisor")
+    if not focus_task:
+        added = 0
+        for s in seed["seeds"]:
+            if frontier.add(Task(s["id"], s["title"], depth=0, depends_on=[])):
+                added += 1
+        print(f"seeded {added} top-level subgoals")
+        bb.append("seed", {"added": added, "ids": [s["id"] for s in seed["seeds"]]}, 0, "supervisor")
 
     agent = Agent(model=a.model, budget=budget)
     try:

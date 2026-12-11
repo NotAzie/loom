@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "saved_at": "2026-12-11T23:54:16+0530",
+  "saved_at": "2026-12-12T00:11:04+0530",
   "cycle": 0,
   "frontier": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "id": "s4_accelerated_mod4",
-      "title": "Prove that for n \u2261 3 (mod 4), applying T twice gives (3*n+1)/4, i.e. the accelerated map has a closed form on that residue class",
+      "title": "Prove that for every k, applying T twice to 4*k+3 gives 6*k+5, i.e. the map has a closed form after two steps on the n \u2261 3 (mod 4) class",
       "depth": 0,
       "depends_on": [],
       "status": "open"
@@ -87,6 +87,15 @@
         "s5_small_cycles"
       ],
       "status": "open"
+    },
+    {
+      "id": "t6",
+      "title": "def T (n : Nat) : Nat := if n % 2 = 0 then n / 2 else 3 * n + 1; theorem T_pos (n : Nat) (hn : 0 < n) : 0 < T n",
+      "depth": 2,
+      "depends_on": [
+        "t1"
+      ],
+      "status": "open"
     }
   ],
   "budget": {
@@ -104,10 +113,10 @@
     "stall_wall_s": 0.0,
     "window_id": "48384@1797028775",
     "halted": "",
-    "started_at": 1797013447.0451348
+    "started_at": 1797014457.645959
   },
   "extra": {
     "seeded": true
   },
-  "digest": "614a2265194f467e"
+  "digest": "9275be5d94ca04fd"
 }
