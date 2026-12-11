@@ -1,0 +1,17 @@
+.venv/
+logs/
+state/cookies.json
+.browser-profile/
+__pycache__/
+*.pyc
+# Lean toolchain + Mathlib (multi-GB, reproducible via lake)
+state/lean/.elan/
+state/lean/.cache/
+state/lean/proj/.lake/
+state/lean/proj/ba/
+*.olean
+*.ilean
+
+# vendored clone (pinned by commit + local patch in loom_vendor.patch)
+vendor/
+state/testrun/gitcheck/

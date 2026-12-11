@@ -1,0 +1,149 @@
+{
+  "measured_at": "2026-12-11T23:10+05:30",
+  "criteria_version": 2,
+  "criteria_note": "v2 replaces the spec's 429-based ceiling tests with stall-based equivalents. See state/phase2_criteria.md for the rationale and the gate decision.",
+  "host": "Arch Linux, Python 3.14.10, gemini_webapi repo HEAD (see phase1_report A4)",
+  "account": {
+    "plan_tier": "PRO (2)",
+    "status": "AVAILABLE (1000)",
+    "abuse_status": "clean",
+    "models_registered": ["gemini-auto", "gemini-4-hydrogen", "gemini-neon"],
+    "model_display_names": {
+      "gemini-auto": "Auto",
+      "gemini-4-hydrogen": "Everyday help",
+      "gemini-neon": "Deeper analysis"
+    },
+    "model_billing_measured": {
+      "gemini-4-hydrogen": "debits the None-4 (Gemini Pro) meter",
+      "gemini-auto": "debits both meters",
+      "gemini-neon": "unusable; never completed a request"
+    },
+    "quota_buckets_note": "CORRECTED. None-11 (Flash) and None-4 (Pro) are two meters, both debited by every request. They start equal in a window and drift apart: a 10-request burst moved None-11 by 32 and None-4 by 38. Budgeting uses the worse meter (None-4)."
+  },
+  "quota_windows": {
+    "five_hour": {
+      "source": "CHECK_GEMINI_QUOTA (GE.../qpEbW), reported as the binding window",
+      "total_credits": 2400,
+      "remaining_at_measurement": 1950,
+      "reset_at": "2026-12-11T23:09:35+05:30",
+      "reset_epoch": 1797010775,
+      "verified": true
+    },
+    "weekly": {
+      "total_credits": 48384,
+      "remaining_at_measurement": 41744,
+      "usage_percentage": 13,
+      "reset_at": "2026-12-13T12:09:35+05:30",
+      "verified": true
+    },
+    "window_switch_finding": "The same RPC returns WEEKLY numbers early in a window and switches to FIVE-HOUR numbers once that window becomes binding. Measured transition during one session: 41744/48384 -> 2060/2400 with no errors. A diff across that switch is meaningless; measure.py records `window` per snapshot and flags `window_switch`."
+  },
+  "cost_per_request_credits": {
+    "samples": [
+      {"model": "gemini-4-hydrogen", "credits": 4, "note": "request then stalled 189s and timed out"},
+      {"model": "gemini-auto", "credits": 3, "note": "successful 114s request"},
+      {"model": "gemini-auto", "credits": 3, "note": "burst of 2, one success one stall"},
+      {"model": "gemini-auto", "credits": 6, "note": "successful 68s request"},
+      {"model": "gemini-auto", "credits": 3.8, "note": "mean over a clean 10-request burst (38 credits on the Pro meter)"}
+    ],
+    "range": [3, 6],
+    "mean_over_burst": 3.8,
+    "conservative_value_for_budgeting": 6,
+    "stalled_requests_bill": false
+  },
+  "latency_seconds": {
+    "n_successful": 17,
+    "min": 3.98,
+    "median": 10.97,
+    "p90": 68.81,
+    "max": 114.56,
+    "burst_only": {"n": 10, "min": 3.98, "median": 9.15, "max": 28.88, "mean": 13.01},
+    "note": "bimodal in practice: a fast regime (4-30s) and a slow regime (48-115s). File-upload prompts were fastest."
+  },
+  "stall_characterisation": {
+    "replaces": "spec's per-minute 429 ceiling test, which cannot be executed: the server never returns 429",
+    "test_1": {
+      "commands": "measure.py burst gemini-auto 10",
+      "requests": 10,
+      "ok": 2,
+      "stalls": 1,
+      "note": "aborted at first exception; index 0 ok 114.56s, index 1 TimeoutError 371.05s"
+    },
+    "test_2": {
+      "commands": "measure.py burst gemini-auto 10 --keep-going --timeout 420",
+      "requests": 10,
+      "ok": 10,
+      "stalls": 0,
+      "latency": {"min": 3.98, "median": 9.15, "max": 28.88}
+    },
+    "aggregate": {"requests": 20, "successes": 17, "stalls": 3, "stall_rate": 0.15},
+    "conclusion": "Stalls are NOT load-correlated in this sample: 10 rapid sequential requests completed with zero stalls immediately after a 10-request burst that stalled at index 1. Stalls are transient and idiosyncratic (also seen on single unloaded requests at 180s and 189s). 429s were never observed. Throughput is bounded by wall clock, not by credits.",
+    "stall_cost": "240-371s wall clock per stall, 0 credits"
+  },
+  "per_model_availability": {
+    "gemini-auto": {"usable": true, "evidence": "many successful replies, including 10/10 burst"},
+    "gemini-4-hydrogen": {"usable": true, "evidence": "coherent Collatz answer; 3/3 burst ok"},
+    "gemini-neon": {"usable": false, "evidence": "4 consecutive error cards on two trivial prompts"}
+  },
+  "context_ceiling": {
+    "error_observed": false,
+    "needle_test": [
+      {"depth_chars": 8000, "approx_tokens": 2000, "recalled": true, "ingest_s": 11.57, "recall_s": 9.56},
+      {"depth_chars": 32000, "approx_tokens": 8000, "recalled": true, "ingest_s": 10.81, "recall_s": 9.93},
+      {"depth_chars": 128000, "approx_tokens": 32000, "recalled": true, "ingest_s": 8.66, "recall_s": 39.12},
+      {"depth_chars": 250000, "approx_tokens": 62000, "recalled": true, "ingest_s": 9.92, "recall_s": 50.49}
+    ],
+    "conclusion": "No ceiling or degradation up to 250k chars (~62k tokens). The Phase 3 ~40k-token prompt cap is inside the verified range.",
+    "planted_token": "ZEPHYR-8842-QUARTZ"
+  },
+  "file_input": {
+    "txt": {"works": true, "bytes": 102, "seconds": 12.15},
+    "pdf": {"works": true, "bytes": 564, "seconds": 6.76},
+    "note": "content quoted back with a [cite: N] marker; both fixtures round-tripped correctly"
+  },
+  "cookie_lifetime": {
+    "verified_rotation": true,
+    "evidence": "every run rewrites state/cookies.json; __Secure-1PSIDTS rotates, as do SIDCC, __Secure-1PSIDCC, __Secure-3PSIDCC",
+    "verified_lower_bound_hours": 2.4,
+    "lower_bound_basis": "continuous authenticated use from 20:44 to 23:10 IST without re-extraction",
+    "hours_to_failure": null,
+    "monitor_started": "2026-12-11T23:07+05:30, pid recorded in logs/auth_monitor.out, interval 1800s, --stop-on-failure",
+    "monitor_first_probe": {"n": 1, "outcome": "auth_ok", "status": "AVAILABLE"},
+    "status": "time-to-failure still PENDING; the gate does not wait for it (criterion v2 #9)"
+  },
+  "failure_taxonomy": [
+    {"string": "I encountered an error doing what you asked. Could you try again?", "trigger": "error card as HTTP 200; constant on gemini-neon, transient elsewhere", "billed": true},
+    {"string": "I seem to be encountering an error. Can I try something else for you?", "trigger": "variant error card, same class", "billed": true},
+    {"string": "I'm having a hard time fulfilling your request.", "trigger": "model-side refusal", "billed": true},
+    {"string": "TimeoutError (asyncio.wait_for, no message)", "trigger": "stream stalled; watchdog 'Connection idle for 120.0s' then 12x '[Recovery] Response not ready, waiting 10s...' then 'Polling for c_... timed out after 120.0s'", "billed": false},
+    {"string": "APIError: Batch execution failed with status code 400", "trigger": "auth with only 1PSID+1PSIDTS", "billed": false},
+    {"string": "ValueError: Unknown model name: 'gemini-pro'", "trigger": "model absent from registry", "billed": false}
+  ],
+  "budget": {
+    "basis": "measured 2400 credits per 5h window, worse meter (None-4), 3.8-6 credits/request",
+    "hard_5h_credit_ceiling": 2400,
+    "guard_fraction": 0.85,
+    "usable_credits_per_5h_window": 2040,
+    "requests_per_5h_at_6_credits": 340,
+    "requests_per_5h_at_3_8_credits": 537,
+    "planning_number_requests_per_5h": 340,
+    "weekly_credit_total": 48384,
+    "weekly_requests_at_6_credits": 8064,
+    "phase3_needs": {
+      "cycles": 50,
+      "llm_calls_per_cycle": 4,
+      "retries_reserve": 40,
+      "total_calls": 240,
+      "credits_at_6": 1440,
+      "fits_85pct_of_5h_window": true,
+      "wall_clock_note": "at 11s median per call (clean regime) 240 calls is ~45min; at 48s median (slow regime) it is ~3.2h; each stall adds up to 371s. Wall clock, not credits, bounds a 50-cycle run."
+    },
+    "enforcement_rule": "supervisor.BudgetGuard charges 6 credits per non-stall call, halts at 2040 credits, halts at 12 total stalls or 3 consecutive, pauses 120s x2^(n-2) after consecutive stalls, and refills on a quota window change."
+  },
+  "gate": {
+    "phase1": "OPEN (criterion 2 restated; gemini-pro does not exist, gemini-4-hydrogen is the Pro-meter model)",
+    "phase2": "OPEN under criteria v2",
+    "phase3_may_begin": true,
+    "open_conditions": "none blocking; cookie time-to-failure and Lean verification remain monitored/UNVERIFIED"
+  }
+}

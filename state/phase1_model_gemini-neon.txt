@@ -1,0 +1,7 @@
+2026-12-11 22:09:10.400 | INFO     | gemini_webapi.client:_fetch_quota:720 - Account quota updated: Gemini Flash [None-11] - 41752/48384 credits remaining (Resets: 2026-12-11 23:09:35 IST)
+2026-12-11 22:09:10.607 | INFO     | gemini_webapi.client:_fetch_quota:720 - Account quota updated: Gemini Pro [None-4] - 41752/48384 credits remaining (Resets: 2026-12-11 23:09:35 IST)
+2026-12-11 22:09:11.016 | INFO     | gemini_webapi.client:_fetch_abuse_status:764 - Account abuse status: Clean (No flags detected).
+2026-12-11 22:09:11.016 | SUCCESS  | gemini_webapi.client:init:351 - Gemini client initialized successfully.
+cookies_rewritten changed=['SIDCC', '__Secure-1PSIDCC', '__Secure-3PSIDCC']
+meta [{"attempt": 1, "outcome": "error_card"}, {"attempt": 2, "outcome": "ok"}]
+I seem to be encountering an error. Can I try something else for you?

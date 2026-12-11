@@ -1,0 +1,15 @@
+diff --git a/cli.py b/cli.py
+index e9b8190..c253197 100644
+--- a/cli.py
++++ b/cli.py
+@@ -168,6 +168,10 @@ def _build_client(args):
+         account_index=args.account_index,
+         verify=not args.skip_verify,
+     )
++    # LOOM PATCH: GeminiClient stores `cookies=` in kwargs and never applies it.
++    # Google now requires the full .google.com auth jar, not just the 1PSID pair.
++    if extra:
++        client.cookies = extra
+     return client, json_cookies
+ 
+ 

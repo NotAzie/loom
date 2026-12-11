@@ -1,0 +1,21 @@
+=== Account Diagnostics ===
+
+  Status:  AVAILABLE (1000)
+           Account is authorized and has normal access.
+
+  Abuse status:  clean
+
+  Plan tier:  PRO (2)
+    5h       13% used, 2090 credits left (resets 2026-12-11T23:09:35+05:30)
+    weekly   14% used, 41757 credits left (resets 2026-12-13T12:09:35+05:30)
+
+  Quotas:
+    Gemini Flash [None-11]       41757/48384 remaining (13% used)
+    Gemini Pro [None-4]          41757/48384 remaining (13% used)
+    extra features               ok (0% used)
+
+  Models discovered:  3
+    * gemini-auto
+    * gemini-4-hydrogen
+    * gemini-neon
+

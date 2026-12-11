@@ -1,0 +1,2 @@
+t1	0		failed	subgoal one
+t2	1	t1	open	subgoal two

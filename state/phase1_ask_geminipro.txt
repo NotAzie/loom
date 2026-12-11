@@ -1,0 +1,40 @@
+Traceback (most recent call last):
+  File "/home/Azie/Aziee/loom/vendor/Gemini-API/cli.py", line 709, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/Azie/Aziee/loom/vendor/Gemini-API/cli.py", line 705, in main
+    return asyncio.run(run(args))
+           ~~~~~~~~~~~^^^^^^^^^^^
+  File "/usr/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/Azie/Aziee/loom/vendor/Gemini-API/cli.py", line 674, in run
+    return await cmd_ask(args)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/Azie/Aziee/loom/vendor/Gemini-API/cli.py", line 248, in cmd_ask
+    output = await client.generate_content(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/home/Azie/Aziee/loom/vendor/Gemini-API/src/gemini_webapi/client.py", line 1247, in generate_content
+    async for chunk in self._generate(
+    ...<11 lines>...
+        output = chunk
+  File "/home/Azie/Aziee/loom/vendor/Gemini-API/src/gemini_webapi/utils/decorators.py", line 315, in asyncgen_wrapper
+    async for item in func(client, *args, **kwargs):
+        has_yielded = True
+        yield item
+  File "/home/Azie/Aziee/loom/vendor/Gemini-API/src/gemini_webapi/client.py", line 1420, in _generate
+    selected = self._resolve_model_by_name(model)
+  File "/home/Azie/Aziee/loom/vendor/Gemini-API/src/gemini_webapi/client.py", line 1020, in _resolve_model_by_name
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Unknown model name: 'gemini-pro'. Available registered models: gemini-auto, gemini-4-hydrogen, gemini-neon
