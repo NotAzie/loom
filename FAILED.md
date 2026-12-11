@@ -28,3 +28,10 @@
 - cycle: 36
 - ts: 2026-12-12T00:57:16+0530
 
+## t23: Prove strict descent after 2 steps for odd n ≡ 1 (mod 4) with n > 1 using core Nat and omega
+
+- failed after 3 attempts
+- last reason: The submitted lemma proves the negation/counterexample (`∃ n : Nat, n % 4 = 1 ∧ 1 < n ∧ ¬ (T (T n) < n)`) rather than advancing the assigned task ('Prove strict descent after 2 steps for odd n ≡ 1 (mod 4) with n > 1'), because the task specification itself is mathematically false for the standard Collatz map T (for n = 5, T(T(5)) = 8 > 5; strict descent under T takes 3 steps, already proved in t17, whereas 2 steps holds only under the accelerated map T'(n) = (3n+1)/2). Additionally, the payload includes `"sorry": true` and `"confidence": 0.0`. The supervisor must issue a task correction (e.g., to 3 steps under T, or 2 steps under the accelerated map, or close t23 as duplicate/invalid) before this can pass.
+- cycle: 40
+- ts: 2026-12-12T00:58:06+0530
+
