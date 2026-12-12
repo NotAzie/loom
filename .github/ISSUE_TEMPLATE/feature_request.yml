@@ -1,0 +1,34 @@
+name: Feature request
+description: Suggest a Loom enhancement
+labels:
+  - enhancement
+body:
+  - type: textarea
+    attributes:
+      label: Problem
+      description: What user or operational problem should this solve?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Proposed behavior
+      description: Describe the command, API, or protocol behavior.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Alternatives
+      description: What alternatives were considered?
+  - type: dropdown
+    attributes:
+      label: Component
+      options:
+        - CLI
+        - REST API
+        - Research OS
+        - Provider
+        - SDK
+        - Jobs / batches
+        - Documentation
+    validations:
+      required: true

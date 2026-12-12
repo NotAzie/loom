@@ -1,0 +1,38 @@
+name: Bug report
+description: Report a reproducible Loom bug
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reproduce the issue before submitting. Include Loom and provider versions.
+  - type: textarea
+    attributes:
+      label: Description
+      description: What happened and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Reproduction
+      description: Commands, configuration, and request payload.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Logs
+      description: Remove cookies, API keys, and personal content.
+  - type: dropdown
+    attributes:
+      label: Component
+      options:
+        - CLI
+        - REST API
+        - Research OS
+        - Provider
+        - SDK
+        - Jobs / batches
+        - Documentation
+    validations:
+      required: true

@@ -1,32 +1,48 @@
 # Loom
 
-Loom is a browser-backed AI API and autonomous Research Operating System.
+**A browser-backed AI API and autonomous Research Operating System.**
 
-It combines an OpenAI-compatible HTTP API, server-side Gemini browser sessions, persistent SQLite state, background jobs, resumable research projects, structured evidence, and a cross-platform CLI. The API/provider engine and browser credentials remain on the host. The `loom` CLI is a lightweight remote client.
+Loom runs the engine on a trusted host and exposes it through an OpenAI-compatible HTTP API and a professional cross-platform CLI. Research projects, browser sessions, credentials, memory, jobs, and evidence remain on the server.
 
 ## Highlights
 
 - OpenAI-compatible chat, Responses, completions, embeddings, files, and SSE streaming
-- Durable chat sessions and memory
-- Gemini web provider with model discovery, media, citations, gems, search, and deep research
-- Hierarchical persisted research projects with Executive and worker nodes
-- Parent-approved expansion requests and independent verifier nodes
-- Structured evidence ledger with verified, rejected, and uncertain states
-- SQLite sessions, memory, cache, jobs, batches, usage, and project state
-- Durable job queues and signed webhook retries
-- Cross-platform `loom` CLI with interactive REPL, history, completion, JSON output, polling, and resumable file downloads
+- Durable chat sessions, memory, jobs, batches, cache, and provider history
+- Autonomous hierarchical research projects with persistent nodes and evidence
+- Parent-approved branch expansion and independent verification nodes
+- Gemini browser-provider integration with citations and generated media
+- Interactive `loom` CLI with history, completion, JSON output, polling, and reconnects
+- SQLite-backed state and signed webhook delivery
 
-## Quickstart
+## Requirements
 
-### Host server
+- Python 3.11+
+- A Gemini browser session and valid account cookies for the real provider
+- SQLite, included with Python
+- Linux, macOS, Windows, WSL, or Android Termux
 
-Install the project dependencies:
+## Install
 
 ```bash
+python -m pip install --user pipx
+pipx install loom-api
+```
+
+Alternative:
+
+```bash
+python -m pip install --user loom-api
+```
+
+For a source checkout:
+
+```bash
+python -m venv .venv
+. .venv/bin/activate
 python -m pip install -e .
 ```
 
-Start the server locally:
+## Start the host
 
 ```bash
 loom-api serve --host 127.0.0.1 --port 8765
@@ -38,70 +54,51 @@ For LAN or VPN access:
 loom-api serve --host 0.0.0.0 --port 8765
 ```
 
-Check provider readiness:
+Check readiness:
 
 ```bash
-loom-api doctor
 loom status
+loom-api doctor
 ```
 
-### Remote or local CLI
-
-Configure the server and start the interactive shell:
+## Use Loom
 
 ```bash
 loom config set url http://127.0.0.1:8765
 loom
 ```
 
-Inside Loom:
+Example interactive session:
 
 ```text
 loom › status
-loom › chat Hello
 loom › project list
+loom › project create "Study database migration safety" --watch
 loom › session list
-loom › /help
 loom › exit
 ```
 
 One-shot commands:
 
 ```bash
-loom status
-loom chat "Explain the trade-offs"
+loom chat "Explain vector clocks"
 loom project list
-loom project create "Study database migration safety" --watch
-loom session list
+loom project show research_...
 loom job list
-loom file list
+loom file upload report.pdf --purpose assistants
+loom file download file_... ./report.pdf
 ```
 
-## Authentication
-
-Authentication is optional by default. Enable it on the host:
+JSON and quiet modes:
 
 ```bash
-LOOM_REQUIRE_AUTH=1 LOOM_API_KEYS=your-static-admin-key loom-api serve --host 0.0.0.0 --port 8765
+loom --json status
+loom --json project list
+loom --quiet status
+NO_COLOR=1 loom status
 ```
-
-Static keys and keys created through `/v1/keys` use Bearer authentication:
-
-```bash
-loom auth login --api-key loom_sk_...
-```
-
-API keys can also be supplied as an environment variable:
-
-```bash
-LOOM_API_KEY=loom_sk_... loom status
-```
-
-Use TLS or a trusted private tunnel outside an isolated LAN. Browser cookies remain server-side and must never be copied into the CLI.
 
 ## Research Operating System
-
-Create a project:
 
 ```bash
 loom project create "Research the options for migrating this database" \
@@ -109,43 +106,20 @@ loom project create "Research the options for migrating this database" \
   --watch
 ```
 
-Manage it through the CLI or API:
+A project can contain:
 
-```bash
-loom project list
-loom project show research_...
-loom project run research_...
-loom project cancel research_...
-```
+- An Executive node that plans and allocates resources
+- Specialized worker nodes with bounded objectives
+- Parent-approved expansion permissions
+- Independent verifier nodes
+- A structured evidence ledger
+- Persistent synthesis and unresolved uncertainties
 
-```text
-POST   /v1/research/projects
-GET    /v1/research/projects
-GET    /v1/research/projects/{id}
-POST   /v1/research/projects/{id}/run
-DELETE /v1/research/projects/{id}
-```
+Research output is not equivalent to formal proof. Evidence status, verifier confidence, citations, and independent reproduction requirements must be reported explicitly.
 
-Project state includes:
+## API
 
-- Strategy and objective
-- Executive and specialized worker nodes
-- Parent/child hierarchy
-- Expansion permissions
-- Evidence claims and verifier results
-- Confidence and unresolved uncertainties
-- Synthesized decisions
-- Progress and budget usage
-
-## Chat and streaming
-
-```bash
-loom chat "Explain vector clocks"
-loom chat --resume "Continue the investigation"
-loom chat --no-stream "Return JSON only"
-```
-
-Direct API example:
+The REST API is OpenAI-compatible at `/v1`.
 
 ```bash
 curl http://127.0.0.1:8765/v1/chat/completions \
@@ -153,82 +127,58 @@ curl http://127.0.0.1:8765/v1/chat/completions \
   -d '{"messages":[{"role":"user","content":"Hello"}],"stream":true}'
 ```
 
-Streaming is SSE. Idempotency headers replay cached stream chunks instead of starting duplicate turns.
+OpenAPI documentation:
 
-## Files
-
-```bash
-loom file upload report.pdf --purpose assistants
-loom file list
-loom file download file_... ./report.pdf
+```text
+http://127.0.0.1:8765/docs
 ```
 
-Uploads use multipart HTTP. Downloads retain partial files and retry interrupted Range transfers.
+## Architecture
 
-## Configuration
-
-Environment variables:
-
-| Variable | Purpose |
-|---|---|
-| `LOOM_URL` | CLI or SDK server URL |
-| `LOOM_API_KEY` | Bearer API key |
-| `LOOM_MODEL` | Default model |
-| `LOOM_TIMEOUT` | CLI request timeout |
-| `LOOM_CONFIG_DIR` | Local CLI config directory |
-| `LOOM_REQUIRE_AUTH` | Require server authentication |
-| `LOOM_API_KEYS` | Static server API keys |
-| `LOOM_COOKIE_PATH` | Browser cookie jar |
-| `LOOM_PROVIDER` | Provider implementation |
-| `LOOM_MAX_CONCURRENT` | Provider concurrency |
-| `LOOM_MAX_RESEARCH_PROJECTS` | Concurrent research projects |
-| `LOOM_LOG_JSON` | JSON server logs |
-
-CLI config is stored outside project state:
-
-- Linux/WSL/Termux: `~/.config/loom/config.json`
-- macOS: `~/.config/loom/config.json` unless `LOOM_CONFIG_DIR` or `XDG_CONFIG_HOME` is set
-- Windows: `%APPDATA%/loom/config.json`
-
-Set `LOOM_CONFIG_DIR` for deterministic behavior on Android Termux and portable setups.
-
-## Scripting
-
-```bash
-loom --json status
-loom --json project list
-loom --quiet status
-LOOM_COMPACT_OUTPUT=1 loom --json project list
-NO_COLOR=1 loom status
+```text
+┌──────────────────────────┐
+│ loom CLI / SDK           │
+└────────────┬─────────────┘
+             │ REST / SSE
+             v
+┌──────────────────────────┐
+│ Loom API                 │
+│ auth · jobs · cache · SDK│
+└──────┬─────────┬─────────┘
+       │         │
+       v         v
+┌────────────┐ ┌──────────────────────┐
+│ SQLite     │ │ Provider abstraction │
+│ state      │ │ Gemini browser       │
+└────────────┘ └──────────────────────┘
 ```
 
-Piped output is plain and non-animated. `NO_COLOR` disables terminal accents.
+The CLI contains no browser automation, provider cookies, agent orchestration, or project database. It is only a transport and presentation client.
 
-## Host deployment
+## Authentication
 
-For a single host:
+Authentication is optional for local use and recommended outside a trusted network:
 
 ```bash
+LOOM_REQUIRE_AUTH=1 LOOM_API_KEYS=your-static-admin-key \
 loom-api serve --host 0.0.0.0 --port 8765
 ```
 
-Production deployments should additionally:
+```bash
+loom auth login --api-key loom_sk_...
+loom status
+```
 
-- Enable authentication with `LOOM_REQUIRE_AUTH=1`.
-- Place the API behind HTTPS using Caddy, nginx, Traefik, or a VPN.
-- Restrict firewall access to trusted networks.
-- Back up `LOOM_DATA_DIR/loom.sqlite3` and `LOOM_COOKIE_PATH` securely.
-- Use a process supervisor and retain JSON logs.
-- Keep the host process user separate from browser or shell credentials.
-- Rotate API keys and cookie sessions independently.
+Use HTTPS or a private VPN for remote access. Browser cookies remain on the host.
 
-Example key creation after authentication is enabled:
+## Operations
 
 ```bash
-curl -X POST http://127.0.0.1:8765/v1/keys \
-  -H 'Authorization: Bearer your-static-admin-key' \
-  -H 'Content-Type: application/json' \
-  -d '{"name":"terminal","scopes":["*"]}'
+loom-api migrate
+loom-api backup ./loom.sqlite3.backup
+curl http://127.0.0.1:8765/health
+curl http://127.0.0.1:8765/metrics
+curl http://127.0.0.1:8765/v1/stats
 ```
 
 ## Testing
@@ -238,54 +188,20 @@ python -m pytest -q
 python -m compileall -q loom_api tests
 ```
 
-## Operations
-
-Initialize or migrate SQLite:
-
-```bash
-loom-api migrate
-```
-
-Create a consistent SQLite backup:
-
-```bash
-loom-api backup ./loom.sqlite3.backup
-```
-
-Health and metrics:
-
-```bash
-curl http://127.0.0.1:8765/health
-curl http://127.0.0.1:8765/metrics
-curl http://127.0.0.1:8765/v1/stats
-```
-
-## Security boundaries
-
-- Browser cookies and provider sessions stay on the host.
-- The CLI stores only configuration and the current session pointer locally.
-- Project evidence, research nodes, memories, jobs, and batches stay in server SQLite.
-- HTTP fetch and file tools are sandboxed and can be disabled by configuration.
-- Outside a trusted LAN, put the API behind HTTPS and authentication.
-
-## Package release checklist
-
-Before publishing `loom-api`:
-
-1. Replace the placeholder license section with an explicit license.
-2. Tag a stable semantic version.
-3. Run the complete test suite on Linux, macOS, and Windows.
-4. Build wheel and source distributions.
-5. Test `pipx install` and `pip install` in clean environments.
-6. Verify `loom --help`, `loom status`, SSE streaming, file transfer, and project polling.
-7. Publish release artifacts and checksums.
-
 ## Documentation
 
 - [CLI guide](docs/CLI.md)
-- [API guide](docs/API.md)
+- [API reference](docs/API.md)
 - [Research benchmark](docs/RESEARCH_BENCHMARK.md)
+- [Capabilities](docs/CAPABILITIES.md)
+
+## Security
+
+- Host cookies are never included in CLI configuration.
+- The CLI stores configuration and a current session pointer only.
+- HTTP fetch and file tools are sandboxed and can be disabled.
+- API keys and webhook secrets should be rotated independently.
 
 ## License
 
-Add a license file before publishing a package or repository for public distribution.
+License not yet declared. Add a license before public distribution.
