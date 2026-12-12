@@ -16,3 +16,12 @@ state/lean/proj/ba/
 vendor/
 state/testrun/gitcheck/
 state/lean/*.lean
+
+# runtime data for the API engine (SQLite, uploads, generated media)
+data/
+.pytest_cache/
+
+# temporary persona experiments and Python build metadata
+state/persona/
+build/
+*.egg-info/
