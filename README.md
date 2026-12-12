@@ -1,40 +1,81 @@
+<div align="center">
+
 # Loom
 
-**A browser-backed AI API and autonomous Research Operating System.**
+### Browser-backed AI API and autonomous Research Operating System
 
-Loom runs the engine on a trusted host and exposes it through an OpenAI-compatible HTTP API and a professional cross-platform CLI. Research projects, browser sessions, credentials, memory, jobs, and evidence remain on the server.
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Production-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-Persistent-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![License](https://img.shields.io/badge/License-Undeclared-lightgrey)](#license)
+[![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20macOS%20%7C%20Windows%20%7C%20Termux-5865F2)](#requirements)
 
-## Highlights
+**One host. One API. One interactive CLI.**
 
-- OpenAI-compatible chat, Responses, completions, embeddings, files, and SSE streaming
-- Durable chat sessions, memory, jobs, batches, cache, and provider history
-- Autonomous hierarchical research projects with persistent nodes and evidence
-- Parent-approved branch expansion and independent verification nodes
-- Gemini browser-provider integration with citations and generated media
-- Interactive `loom` CLI with history, completion, JSON output, polling, and reconnects
-- SQLite-backed state and signed webhook delivery
+Loom keeps browser sessions, provider credentials, memory, jobs, and autonomous research projects on a trusted server while a lightweight CLI controls everything remotely.
 
-## Requirements
+[Quickstart](#quickstart) · [Interactive CLI](#interactive-cli) · [Research OS](#research-operating-system) · [API](#api) · [Documentation](#documentation)
 
-- Python 3.11+
-- A Gemini browser session and valid account cookies for the real provider
-- SQLite, included with Python
-- Linux, macOS, Windows, WSL, or Android Termux
+</div>
 
-## Install
+---
 
-```bash
-python -m pip install --user pipx
-pipx install loom-api
-```
+## What Loom Provides
 
-Alternative:
+<table>
+<tr>
+<td width="50%" valign="top">
 
-```bash
-python -m pip install --user loom-api
-```
+### AI API
 
-For a source checkout:
+- OpenAI-compatible chat and Responses APIs
+- Streaming SSE responses
+- Durable sessions and memory
+- Files, embeddings, search, gems, and media
+- Structured outputs and resumable jobs
+
+</td>
+<td width="50%" valign="top">
+
+### Research OS
+
+- Executive-led persistent projects
+- Hierarchical worker nodes
+- Parent-approved expansion requests
+- Independent verifier nodes
+- Evidence, uncertainty, confidence, and synthesis
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### Cross-platform CLI
+
+- Interactive `loom` shell
+- Command history and tab completion
+- Rich terminal tables and streaming output
+- JSON, quiet, and non-TTY modes
+- Range-based resumable downloads
+
+</td>
+<td width="50%" valign="top">
+
+### Server state
+
+- SQLite project and chat persistence
+- Provider/session recovery
+- Bounded concurrent projects
+- Durable queue and batch execution
+- Signed webhook delivery
+
+</td>
+</tr>
+</table>
+
+## Quickstart
+
+### 1. Install
 
 ```bash
 python -m venv .venv
@@ -42,7 +83,7 @@ python -m venv .venv
 python -m pip install -e .
 ```
 
-## Start the host
+### 2. Start the host
 
 ```bash
 loom-api serve --host 127.0.0.1 --port 8765
@@ -54,72 +95,72 @@ For LAN or VPN access:
 loom-api serve --host 0.0.0.0 --port 8765
 ```
 
-Check readiness:
-
-```bash
-loom status
-loom-api doctor
-```
-
-## Use Loom
+### 3. Connect the CLI
 
 ```bash
 loom config set url http://127.0.0.1:8765
 loom
 ```
 
-Example interactive session:
+## Interactive CLI
 
 ```text
+loom 0.2.0
 loom › status
 loom › project list
-loom › project create "Study database migration safety" --watch
 loom › session list
+loom › chat Hello
+loom › /help
 loom › exit
 ```
 
-One-shot commands:
+One-shot commands are equally supported:
 
 ```bash
+loom status
 loom chat "Explain vector clocks"
 loom project list
-loom project show research_...
 loom job list
-loom file upload report.pdf --purpose assistants
-loom file download file_... ./report.pdf
-```
-
-JSON and quiet modes:
-
-```bash
-loom --json status
-loom --json project list
-loom --quiet status
-NO_COLOR=1 loom status
+loom file list
 ```
 
 ## Research Operating System
 
 ```bash
-loom project create "Research the options for migrating this database" \
+loom project create "Research the safest database migration plan" \
   --budget '{"max_cycles":8,"max_nodes":24,"max_parallel":4,"min_confidence":0.85}' \
   --watch
 ```
 
-A project can contain:
+Project management:
 
-- An Executive node that plans and allocates resources
-- Specialized worker nodes with bounded objectives
-- Parent-approved expansion permissions
-- Independent verifier nodes
-- A structured evidence ledger
-- Persistent synthesis and unresolved uncertainties
+```bash
+loom project list
+loom project show research_...
+loom project run research_...
+loom project cancel research_...
+```
 
-Research output is not equivalent to formal proof. Evidence status, verifier confidence, citations, and independent reproduction requirements must be reported explicitly.
+The system persists:
+
+- Executive and worker nodes
+- Parent/child relationships
+- Expansion permissions
+- Evidence and verifier results
+- Confidence and unresolved uncertainties
+- Syntheses and next actions
+
+Research output is not equivalent to formal proof. Claims should be promoted only with the evidence tier and independent verification they deserve.
 
 ## API
 
-The REST API is OpenAI-compatible at `/v1`.
+Open the local OpenAPI surface:
+
+```text
+http://127.0.0.1:8765/docs
+```
+
+Send a chat completion:
 
 ```bash
 curl http://127.0.0.1:8765/v1/chat/completions \
@@ -127,33 +168,34 @@ curl http://127.0.0.1:8765/v1/chat/completions \
   -d '{"messages":[{"role":"user","content":"Hello"}],"stream":true}'
 ```
 
-OpenAPI documentation:
+Primary endpoints:
 
-```text
-http://127.0.0.1:8765/docs
-```
+| Surface | Endpoint |
+|---|---|
+| Chat | `POST /v1/chat/completions` |
+| Responses | `POST /v1/responses` |
+| Sessions | `/v1/sessions` |
+| Research | `/v1/research/projects` |
+| Jobs | `/v1/jobs` |
+| Batches | `/v1/batches` |
+| Files | `/v1/files` |
+| Models | `/v1/models` |
+| Health | `/health` |
+| Metrics | `/metrics` |
 
 ## Architecture
 
-```text
-┌──────────────────────────┐
-│ loom CLI / SDK           │
-└────────────┬─────────────┘
-             │ REST / SSE
-             v
-┌──────────────────────────┐
-│ Loom API                 │
-│ auth · jobs · cache · SDK│
-└──────┬─────────┬─────────┘
-       │         │
-       v         v
-┌────────────┐ ┌──────────────────────┐
-│ SQLite     │ │ Provider abstraction │
-│ state      │ │ Gemini browser       │
-└────────────┘ └──────────────────────┘
+```mermaid
+flowchart LR
+    C[loom CLI / SDK] -->|REST / SSE| A[Loom API]
+    A --> J[Jobs and batches]
+    A --> S[SQLite state]
+    A --> P[Provider abstraction]
+    P --> G[Gemini browser provider]
+    G --> B[Browser cookies and account state]
 ```
 
-The CLI contains no browser automation, provider cookies, agent orchestration, or project database. It is only a transport and presentation client.
+The CLI contains no browser automation, provider cookies, agent orchestration, or project database. Browser credentials and research execution remain on the host.
 
 ## Authentication
 
@@ -169,7 +211,19 @@ loom auth login --api-key loom_sk_...
 loom status
 ```
 
-Use HTTPS or a private VPN for remote access. Browser cookies remain on the host.
+Use HTTPS or a private VPN for remote access.
+
+## Scripting
+
+```bash
+loom --json status
+loom --json project list
+loom --quiet status
+LOOM_COMPACT_OUTPUT=1 loom --json project list
+NO_COLOR=1 loom status
+```
+
+Piped output is plain and non-animated. `NO_COLOR` disables terminal accents.
 
 ## Operations
 
@@ -195,12 +249,9 @@ python -m compileall -q loom_api tests
 - [Research benchmark](docs/RESEARCH_BENCHMARK.md)
 - [Capabilities](docs/CAPABILITIES.md)
 
-## Security
+## Maintainer
 
-- Host cookies are never included in CLI configuration.
-- The CLI stores configuration and a current session pointer only.
-- HTTP fetch and file tools are sandboxed and can be disabled.
-- API keys and webhook secrets should be rotated independently.
+Built and maintained by [@NotAzie](https://github.com/NotAzie).
 
 ## License
 
