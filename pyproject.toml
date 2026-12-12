@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "loom-api"
+version = "0.2.0"
+description = "Production-grade Research Operating System and browser-backed AI API"
+readme = "docs/API.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pydantic>=2.8",
+    "python-multipart>=0.0.9",
+    "curl_cffi>=0.7",
+    "orjson>=3.10",
+    "jsonschema>=4.23",
+    "prompt-toolkit>=3.0",
+    "rich>=13.9",
+]
+
+[project.optional-dependencies]
+provider = ["gemini-webapi>=0.0.1"]
+test = ["pytest>=8", "pytest-asyncio>=0.24", "httpx>=0.27"]
+
+[project.scripts]
+loom = "loom_api.client_cli:main"
+loom-api = "loom_api.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["loom_api*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]

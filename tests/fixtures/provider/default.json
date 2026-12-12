@@ -1,0 +1,8 @@
+{
+  "text": "Recorded provider reply",
+  "thoughts": "Recorded reasoning",
+  "cid": "cid-recorded",
+  "rid": "rid-recorded",
+  "rcid": "rcid-recorded",
+  "citations": [{"id": 1, "title": "Recorded source", "url": "https://example.com"}],
+  "candidates": [{"index": 0, "text": "Recorded provider reply", "rcid": "rcid-recorded"}]}
